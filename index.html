@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="tr"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwOTQ2MDkzOTkzNjYxMDczOTEwNCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzAxY2ZmMWNhZjNhYTBlZjJfaW5kZXguaHRtbC0zNTEifSwiZXhwIjoxNzk2NjY4Mzk2LCJpYXQiOjE3OTY2NjQ3OTYsImFsZyI6IlJTMjU2In0.cVEkgnQEU0rEaoVlL59UtTfyMGieZsPLEGtukdnKXofLVDP65pYgaHpLII07apoApGuQU8-CYJsq5OnJKS4H1TVY5naRWvA-LTqh2-QmhDGFYVm1tOE2cUiU-SQsSUbSBV8YwFEOruroosQKPeNSbJWwlS03fDDUFqD5fIETGSIsKaph3uGqqmCfjnx5LSHdxJ4SuaSKSER73x_KSQhQZC-TfG0Lo1h1DAh_ViAaZ7F-cJcovBdhRu7gAouGOww0sI-kHJNDOTMUDDlcsBOHlaPBRtpBFCAVojZ39-OBf0EJYrrOU7McDajuK7Ky53XJZ-hBmYHjg3IGir5MWxmizw","c_01cff1caf3aa0ef2_index.html-351")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orman Macerası: Çevrimiçi Şampiyonluk Parkuru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #065f46 0%, #047857 35%, #fef3c7 85%, #fde68a 100%);
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+        .card-shadow {
+            box-shadow: 0 16px 36px -6px rgba(6, 78, 59, 0.28), 0 6px 14px -4px rgba(6, 78, 59, 0.14);
+        }
+        .option-btn {
+            transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.01);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatBob 2.4s ease-in-out infinite;
+        }
+        @keyframes shakeHard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shakeHard 0.45s ease-in-out;
+        }
+        /* CSS 3D Hediye Sandığı ve Final Sahnesi */
+        .scene-3d {
+            perspective: 1000px;
+        }
+        .gift-cube-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gift-lid-3d {
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+        .gift-opened .gift-lid-3d {
+            transform: translateY(-135px) rotateX(65deg) rotateZ(-18deg) scale(0.8);
+            opacity: 0;
+        }
+        .mascot-pop-3d {
+            transform: translateY(60px) scale(0.1);
+            opacity: 0;
+            transition: all 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gift-opened .mascot-pop-3d {
+            transform: translateY(-18px) scale(1);
+            opacity: 1;
+        }
+        @keyframes mascotDance {
+            0%, 100% { transform: translateY(-18px) rotate(-3deg) scale(1); }
+            50% { transform: translateY(-30px) rotate(3deg) scale(1.04); }
+        }
+        .gift-opened .mascot-dancing {
+            animation: mascotDance 1.6s ease-in-out infinite 0.85s;
+        }
+        @keyframes spinFlip360 {
+            0% { transform: translateY(-18px) rotateY(0deg) scale(1); }
+            50% { transform: translateY(-55px) rotateY(180deg) scale(1.12); }
+            100% { transform: translateY(-18px) rotateY(360deg) scale(1); }
+        }
+        .flip-360 {
+            animation: spinFlip360 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+        #forest-canvas {
+            width: 100%;
+            height: 230px;
+            display: block;
+            border-radius: 1.5rem;
+        }
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 80;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-top-6{top:-1.5rem}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-0{top:0px}.top-3{top:0.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.-mb-2{margin-bottom:-0.5rem}.-mt-1{margin-top:-0.25rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2\.5{height:0.625rem}.h-24{height:6rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[420px\]{height:420px}.h-full{height:100%}.w-11{width:2.75rem}.w-2\.5{width:0.625rem}.w-24{width:6rem}.w-40{width:10rem}.w-44{width:11rem}.w-8{width:2rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.max-w-xs{max-width:20rem}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-b-2xl{border-bottom-right-radius:1rem;border-bottom-left-radius:1rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-x-4{border-left-width:4px;border-right-width:4px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-teal-400{--tw-border-opacity:1;border-color:rgb(45 212 191 / var(--tw-border-opacity, 1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-400\/90{background-color:rgb(251 191 36 / 0.9)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/90{background-color:rgb(236 253 245 / 0.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/90{background-color:rgb(2 44 34 / 0.9)}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/50{background-color:rgb(238 242 255 / 0.5)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-rose-500\/85{background-color:rgb(244 63 94 / 0.85)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-50\/90{background-color:rgb(240 249 255 / 0.9)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-sky-900{--tw-bg-opacity:1;background-color:rgb(12 74 110 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-200{--tw-gradient-from:#fde68a var(--tw-gradient-from-position);--tw-gradient-to:rgb(253 230 138 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-50{--tw-gradient-from:#fffbeb var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 251 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-50{--tw-gradient-from:#ecfdf5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(236 253 245 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-700{--tw-gradient-from:#4338ca var(--tw-gradient-from-position);--tw-gradient-to:rgb(67 56 202 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-200{--tw-gradient-from:#bae6fd var(--tw-gradient-from-position);--tw-gradient-to:rgb(186 230 253 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-50{--tw-gradient-from:#f0f9ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(240 249 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-600{--tw-gradient-from:#0284c7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(2 132 199 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-teal-400{--tw-gradient-from:#2dd4bf var(--tw-gradient-from-position);--tw-gradient-to:rgb(45 212 191 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-100{--tw-gradient-to:rgb(254 243 199 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fef3c7 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-amber-400{--tw-gradient-to:rgb(251 191 36 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fbbf24 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-amber-500{--tw-gradient-to:rgb(245 158 11 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f59e0b var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-indigo-600{--tw-gradient-to:rgb(79 70 229 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #4f46e5 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-white{--tw-gradient-to:rgb(255 255 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fff var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-yellow-300{--tw-gradient-to:rgb(253 224 71 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fde047 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-200{--tw-gradient-to:#fde68a var(--tw-gradient-to-position)}.to-amber-400{--tw-gradient-to:#fbbf24 var(--tw-gradient-to-position)}.to-emerald-200{--tw-gradient-to:#a7f3d0 var(--tw-gradient-to-position)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-indigo-50{--tw-gradient-to:#eef2ff var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-indigo-800{--tw-gradient-to:#3730a3 var(--tw-gradient-to-position)}.to-indigo-900{--tw-gradient-to:#312e81 var(--tw-gradient-to-position)}.to-orange-50{--tw-gradient-to:#fff7ed var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.to-rose-500{--tw-gradient-to:#f43f5e var(--tw-gradient-to-position)}.to-teal-50{--tw-gradient-to:#f0fdfa var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-12{padding-bottom:3rem}.pb-3{padding-bottom:0.75rem}.pb-8{padding-bottom:2rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.uppercase{text-transform:uppercase}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89 / var(--tw-text-opacity, 1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-40{opacity:0.4}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.hover\:border-emerald-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-50:hover{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:from-amber-600:hover{--tw-gradient-from:#d97706 var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 119 6 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-700:hover{--tw-gradient-from:#047857 var(--tw-gradient-from-position);--tw-gradient-to:rgb(4 120 87 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-sky-700:hover{--tw-gradient-from:#0369a1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(3 105 161 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-indigo-700:hover{--tw-gradient-to:#4338ca var(--tw-gradient-to-position)}.hover\:to-orange-700:hover{--tw-gradient-to:#c2410c var(--tw-gradient-to-position)}.hover\:to-teal-700:hover{--tw-gradient-to:#0f766e var(--tw-gradient-to-position)}.focus\:border-indigo-600:focus{--tw-border-opacity:1;border-color:rgb(79 70 229 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:max-w-sm{max-width:24rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:pt-8{padding-top:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="text-slate-800 pb-12">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Üst Kalıcı Araç Çubuğu -->
+    <div class="bg-emerald-950/90 text-white border-b-2 border-amber-400/60 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🌲</span>
+                <span class="font-display font-bold text-sm sm:text-base text-amber-300">Orman Macerası • Çift Kulvar Şampiyonluk Parkuru</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="downloadGameHTML()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-3 py-1 rounded-xl text-xs transition flex items-center gap-1 shadow">
+                    <span>📥</span> <span>Oyunu İndir (HTML)</span>
+                </button>
+                <button onclick="toggleSound()" class="sound-btn bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-xl text-xs font-extrabold transition flex items-center gap-1">
+                    <span class="sound-icon">🔊</span> <span class="hidden sm:inline sound-label">Ses Açık</span>
+                </button>
+                <button onclick="confirmBackToMenu()" id="top-home-btn" class="hidden bg-rose-500/85 hover:bg-rose-500 text-white font-extrabold px-2.5 py-1 rounded-xl text-xs transition">
+                    🏠 Menü
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 1: ANA GİRİŞ & ÇEVRİMİÇİ ODA KUR / KATIL                           -->
+    <!-- ======================================================================== -->
+    <section id="screen-lobby" class="max-w-4xl mx-auto px-3 sm:px-5 pt-6 sm:pt-8 animate-pop">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl card-shadow border-4 border-amber-400 p-5 sm:p-8 text-center">
+            <div class="inline-flex flex-wrap justify-center items-center gap-2 bg-emerald-100 border-2 border-emerald-400 text-emerald-950 px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold mb-3">
+                <span>🌲 6 ORMAN BÖLGESİ</span> • <span>🚧 33 ENGEL</span> • <span>⏱️ 20 SN SÜRE (HATADA BAŞA DÖNÜŞ)</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-emerald-950 tracking-tight mb-2">
+                Orman Macerası: Şampiyonluk Parkuru
+            </h1>
+            <p class="text-sm sm:text-base font-bold text-slate-600 max-w-2xl mx-auto mb-6">
+                Orman patikasında yürürken karşına çıkan <strong>33 engeli</strong> 20 saniye içinde çözerek aş! Yanlış cevapta veya süre bittiğinde <strong>en başa</strong> dönersin. Orman çıkışında <strong>3D Sürpriz Ödüller</strong> seni bekliyor!
+            </p>
+
+            <!-- 3 OYUN MODU SEÇİMİ -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-left">
+                <!-- MOD 1: ÇEVRİMİÇİ İKİ TELEFON YARIŞI -->
+                <div onclick="selectModeTab('online')" id="mode-card-online" class="cursor-pointer rounded-3xl p-4 sm:p-5 border-4 border-sky-500 bg-gradient-to-br from-sky-50 to-indigo-50 shadow-md transition transform hover:-translate-y-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">🌐</span>
+                        <span class="bg-sky-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">2 TELEFON CANLI</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-sky-950 mb-1">Çevrimiçi İki Telefon Yarışı</h2>
+                    <p class="text-xs font-bold text-slate-600">
+                        4 haneli oda kodu veya paylaşım linki ile iki farklı telefondan aynı anda canlı yarışın!
+                    </p>
+                </div>
+
+                <!-- MOD 2: TEK CİHAZDA SIRA TABANLI -->
+                <div onclick="selectModeTab('local2p')" id="mode-card-local2p" class="cursor-pointer rounded-3xl p-4 sm:p-5 border-4 border-slate-200 bg-gradient-to-br from-amber-50 to-orange-50 hover:border-amber-400 shadow-sm transition transform hover:-translate-y-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">📱</span>
+                        <span class="bg-amber-500 text-amber-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">EL ELDEN 2 KİŞİ</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-amber-950 mb-1">Tek Cihazda Sıra Tabanlı</h2>
+                    <p class="text-xs font-bold text-slate-600">
+                        Aynı tablet veya telefondan sırayla Ayaz Burak ve Ali Efe olarak parkurda yarışın!
+                    </p>
+                </div>
+
+                <!-- MOD 3: TEK KİŞİLİK MACERA -->
+                <div onclick="selectModeTab('solo')" id="mode-card-solo" class="cursor-pointer rounded-3xl p-4 sm:p-5 border-4 border-slate-200 bg-gradient-to-br from-emerald-50 to-teal-50 hover:border-emerald-400 shadow-sm transition transform hover:-translate-y-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">🎮</span>
+                        <span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">TEK KAHRAMAN</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-emerald-950 mb-1">Tek Kişilik Macera</h2>
+                    <p class="text-xs font-bold text-slate-600">
+                        Ayaz Burak veya Ali Efe'yi seçip tek başına 33 engellik orman parkurunu tamamla!
+                    </p>
+                </div>
+            </div>
+
+            <!-- MOD DETAY PANELLERİ -->
+            <!-- PANEL A: ÇEVRİMİÇİ İKİ TELEFON YARIŞI -->
+            <div id="panel-online" class="bg-sky-50/90 border-2 border-sky-300 rounded-3xl p-5 sm:p-6 text-left animate-pop">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 1. TELEFON: ODA KUR -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-sky-200 shadow-sm">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-8 h-8 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center text-sm">1</span>
+                            <h3 class="text-lg font-extrabold text-sky-950">1. Telefon: Oda Kur</h3>
+                        </div>
+
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Önce Kahramanını Seç:</label>
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <button type="button" onclick="setHostChar('ayaz')" id="host-char-ayaz" class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-100 font-extrabold text-xs sm:text-sm text-amber-950 flex items-center justify-center gap-1.5">
+                                <span>🦁</span> Ayaz Burak
+                            </button>
+                            <button type="button" onclick="setHostChar('ali')" id="host-char-ali" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1.5">
+                                <span>🐼</span> Ali Efe
+                            </button>
+                        </div>
+
+                        <button onclick="createOnlineRoom()" id="btn-create-room" class="w-full py-3 rounded-xl font-extrabold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 shadow text-sm sm:text-base transition">
+                            🚀 4 Haneli Oda Kodu Oluştur
+                        </button>
+
+                        <!-- Oda Kodu ve Bekleme Kutusu -->
+                        <div id="host-room-box" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-center">
+                            <div class="text-xs font-extrabold text-amber-900 uppercase">Oda Kodun (Diğer Telefona Gir):</div>
+                            <div id="host-room-code" class="text-4xl font-display font-extrabold tracking-widest text-indigo-950 my-1">
+                                ----
+                            </div>
+                            <div id="host-status-text" class="text-xs font-extrabold text-sky-800 mb-2.5 flex items-center justify-center gap-1.5">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                                <span>2. telefonun bağlanması bekleniyor...</span>
+                            </div>
+                            <button onclick="copyJoinLink()" id="btn-copy-link" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                                <span>🔗</span> <span>Bağlantı Linkini Kopyala (WhatsApp'tan Gönder)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. TELEFON: ODAYA KATIL -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-indigo-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-sm">2</span>
+                                <h3 class="text-lg font-extrabold text-indigo-950">2. Telefon: Odaya Katıl</h3>
+                            </div>
+
+                            <p class="text-xs font-bold text-slate-500 mb-3">
+                                1. telefonda görünen <strong>4 haneli oda kodunu</strong> aşağıya yaz ve bağlan! (Karakterin otomatik olarak diğer kahraman seçilir.)
+                            </p>
+
+                            <label class="block text-xs font-extrabold text-slate-600 mb-1">4 Haneli Oda Kodu:</label>
+                            <input type="text" id="join-code-input" maxlength="4" inputmode="numeric" placeholder="Örn: 4829" class="w-full text-center text-2xl font-display font-extrabold tracking-widest py-2.5 px-4 rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-indigo-50/50 text-indigo-950 mb-3">
+                        </div>
+
+                        <div>
+                            <button onclick="joinOnlineRoom()" id="btn-join-room" class="w-full py-3 rounded-xl font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow text-sm sm:text-base transition">
+                                ⚡ Odaya Bağlan ve Yarışı Başlat
+                            </button>
+                            <div id="join-status-text" class="hidden mt-2.5 text-center text-xs font-extrabold text-indigo-800"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="online-warning-note" class="mt-3 text-[11px] font-bold text-slate-500 text-center">
+                    💡 Not: İki farklı telefondan bağlanmak için bu dosyayı internet bağlantısı olan bir web sayfasından (örneğin GitHub Pages linkinden) açmanız gerekir.
+                </div>
+            </div>
+
+            <!-- PANEL B: TEK CİHAZDA SIRA TABANLI -->
+            <div id="panel-local2p" class="hidden bg-amber-50/90 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 text-center animate-pop">
+                <h3 class="text-xl font-extrabold text-amber-950 mb-2">📱 Tek Cihazda Sıra Tabanlı Orman Yarışı</h3>
+                <p class="text-sm font-bold text-slate-700 max-w-xl mx-auto mb-4">
+                    Üst kulvarda <strong>🦁 Ayaz Burak</strong>, alt kulvarda <strong>🐼 Ali Efe</strong> yarışır. Önce Ayaz Burak kendi engeline gelir ve 20 saniye içinde sorusunu çözer; ardından sıra Ali Efe'ye geçer!
+                </p>
+                <button onclick="startLocal2PGame()" class="px-8 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-lg text-base sm:text-lg transition transform hover:scale-105">
+                    🏁 İki Kişilik Yarışı Başlat
+                </button>
+            </div>
+
+            <!-- PANEL C: TEK KİŞİLİK MACERA -->
+            <div id="panel-solo" class="hidden bg-emerald-50/90 border-2 border-emerald-300 rounded-3xl p-5 sm:p-6 text-center animate-pop">
+                <h3 class="text-xl font-extrabold text-emerald-950 mb-3">🎮 Tek Kişilik Orman Parkuru — Kahramanını Seç</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+                    <button onclick="startSoloGame('ayaz')" class="p-4 rounded-2xl bg-white border-2 border-amber-400 hover:bg-amber-50 shadow-sm flex items-center gap-3 transition transform hover:scale-105">
+                        <span class="text-4xl">🦁</span>
+                        <div class="text-left">
+                            <div class="font-extrabold text-lg text-amber-950">Ayaz Burak</div>
+                            <div class="text-xs font-bold text-slate-500">33 Engellik Özel Parkur</div>
+                        </div>
+                    </button>
+                    <button onclick="startSoloGame('ali')" class="p-4 rounded-2xl bg-white border-2 border-teal-400 hover:bg-teal-50 shadow-sm flex items-center gap-3 transition transform hover:scale-105">
+                        <span class="text-4xl">🐼</span>
+                        <div class="text-left">
+                            <div class="font-extrabold text-lg text-teal-950">Ali Efe</div>
+                            <div class="text-xs font-bold text-slate-500">33 Engellik Özel Parkur</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 2: AKTİF ORMAN PARKURU OYUN ALANI                                  -->
+    <!-- ======================================================================== -->
+    <section id="screen-game" class="hidden max-w-5xl mx-auto px-3 sm:px-5 pt-3 space-y-3">
+        <!-- Üst Durum & Skor Kartları -->
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl card-shadow border-2 border-white p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Bölge & Aktif Oyuncu Rozeti -->
+                <div class="flex items-center gap-2.5">
+                    <div id="hud-turn-avatar" class="w-11 h-11 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow border-2 border-white">
+                        🦁
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="hud-turn-title" class="font-extrabold text-sm sm:text-lg text-emerald-950">Sıra: Ayaz Burak</span>
+                            <span id="hud-zone-badge" class="bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                                ☀️ Güneşli Orman Girişi
+                            </span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-500" id="hud-sub-status">
+                            Engel 1 / 33 • Doğru cevapla engeli aş!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İki Yarışmacının Canlı Skor & Engel Durumu -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Ayaz Burak Mini Kart -->
+                    <div id="pill-ayaz" class="bg-amber-50 border-2 border-amber-400 px-3 py-1 rounded-2xl flex items-center gap-2">
+                        <span class="text-lg">🦁</span>
+                        <div class="text-left leading-tight">
+                            <div class="text-[11px] font-extrabold text-amber-950">Ayaz Burak</div>
+                            <div class="text-xs font-extrabold text-orange-700" id="stat-ayaz">Engel: 1/33 • 0 Puan</div>
+                        </div>
+                    </div>
+
+                    <!-- Ali Efe Mini Kart -->
+                    <div id="pill-ali" class="bg-teal-50 border-2 border-teal-400 px-3 py-1 rounded-2xl flex items-center gap-2">
+                        <span class="text-lg">🐼</span>
+                        <div class="text-left leading-tight">
+                            <div class="text-[11px] font-extrabold text-teal-950">Ali Efe</div>
+                            <div class="text-xs font-extrabold text-emerald-700" id="stat-ali">Engel: 1/33 • 0 Puan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aktif Güçlendirme (Power-up) Bildirimi -->
+            <div id="powerup-bar" class="hidden mt-2 pt-2 border-t border-slate-100 flex items-center justify-center gap-2 text-xs font-extrabold text-purple-900 bg-purple-50 py-1 px-3 rounded-xl">
+                <span id="powerup-icon">⚡</span>
+                <span id="powerup-text">Aktif Güç: Zaman Kristali (+5 Saniye)</span>
+            </div>
+        </div>
+
+        <!-- CANLI PARALLAX ORMAN PARKURU KANVASI -->
+        <div class="bg-white/90 p-2 rounded-3xl card-shadow border-4 border-white relative">
+            <canvas id="forest-canvas"></canvas>
+        </div>
+
+        <!-- RAKİP BEKLEME BİLDİRİMİ (Sadece Çevrimiçi Modda Eğer Bir Oyuncu Bitirirse) -->
+        <div id="waiting-opponent-banner" class="hidden bg-sky-900 text-white rounded-2xl p-4 text-center font-extrabold text-sm sm:text-base shadow-lg animate-pulse">
+            ⏳ Harikasın! Orman çıkışına ulaştın. Diğer yarışmacının parkuru tamamlaması bekleniyor...
+        </div>
+
+        <!-- ENGEL SORU KARTI & 20 SANİYELİK GERİ SAYIM -->
+        <div id="obstacle-question-card" class="bg-white rounded-3xl card-shadow border-4 border-white p-4 sm:p-7 animate-pop">
+            <!-- Üst Bilgi & 20 Saniyelik Geri Sayım Sayacı -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-slate-100">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="q-subject-badge" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-sky-500 shadow-sm">
+                        TÜRKÇE
+                    </span>
+                    <span id="q-obstacle-badge" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-800">
+                        🚧 Engel 1 / 33
+                    </span>
+                </div>
+
+                <!-- 20 Saniye Sayaç Kutusu -->
+                <div id="timer-box" class="flex items-center gap-2 bg-amber-100 border-2 border-amber-400 px-3.5 py-1.5 rounded-2xl transition-colors">
+                    <span class="text-lg" id="timer-icon">⏱️</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl text-amber-950" id="timer-seconds">20 sn</span>
+                </div>
+            </div>
+
+            <!-- Süre İlerleme Çubuğu -->
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mb-5">
+                <div id="timer-bar" class="bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-200" style="width: 100%"></div>
+            </div>
+
+            <!-- Soru Görseli / Okuma Parçası / Saat Kadranı -->
+            <div id="q-context-area" class="mb-5"></div>
+
+            <!-- Soru Metni -->
+            <h2 id="q-text" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug mb-5">
+                Soru yükleniyor...
+            </h2>
+
+            <!-- 4 Seçenek (A, B, C, D) -->
+            <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- BAŞA DÖNÜŞ & ARA SÜRPRİZ SANDIĞI BİLDİRİM MODALI                         -->
+    <!-- ======================================================================== -->
+    <div id="event-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div id="event-modal-card" class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-amber-400 shadow-2xl text-center animate-pop">
+            <div id="event-emoji" class="text-6xl mb-3 animate-bounce">💥</div>
+            <h3 id="event-title" class="text-2xl font-extrabold text-rose-950 mb-2">Eyvah! Engele Takıldın!</h3>
+            <p id="event-desc" class="text-sm sm:text-base font-bold text-slate-600 mb-5">
+                Süre doldu veya yanlış şık seçildi! Parkurun en başına (1. engele) geri dönüyorsun.
+            </p>
+            <button onclick="closeEventModal()" id="event-btn" class="w-full py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-rose-500 to-orange-600 shadow-lg text-base">
+                🔄 Başa Dön ve Devam Et
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 3: ORMAN ÇIKIŞI — 3D SÜRPRİZ HEDİYE SANDIĞI & ŞAMPİYONLUK FİNALİ   -->
+    <!-- ======================================================================== -->
+    <section id="screen-finale" class="hidden max-w-4xl mx-auto px-3 sm:px-5 pt-4 animate-pop">
+        <div class="bg-white rounded-3xl card-shadow border-4 border-amber-400 p-5 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 border-amber-600 shadow mb-2 animate-bounce">
+                👑 ORMAN ÇIKIŞI ŞAMPİYONLUK TÖRENİ 👑
+            </div>
+
+            <h2 id="finale-headline" class="text-2xl sm:text-4xl font-extrabold text-emerald-950 mb-1">
+                Tebrikler Şampiyon!
+            </h2>
+            <p id="finale-subline" class="text-sm sm:text-lg font-bold text-slate-600 mb-5">
+                33 Engeli Aşarak Orman Çıkışındaki Büyük Hediye Sandığına Ulaştın!
+            </p>
+
+            <!-- CSS 3D SÜRPRİZ HEDİYE KUTUSU & ALTIN TAÇLI ASLAN / PANDA SAHNESİ -->
+            <div class="scene-3d max-w-2xl mx-auto mb-6">
+                <div id="gift-stage-3d" onclick="handleGiftStageClick()" class="relative w-full h-[420px] rounded-3xl overflow-hidden border-4 border-amber-500 bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-200 shadow-inner cursor-pointer flex flex-col items-center justify-end pb-8">
+
+                    <!-- Arka Plan Dönen Işık Huzmeleri -->
+                    <div class="absolute inset-0 opacity-40 pointer-events-none" style="background: repeating-conic-gradient(from 0deg, #fde047 0deg 15deg, transparent 15deg 30deg);"></div>
+
+                    <!-- Üst Skor Rozetleri -->
+                    <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+                        <span class="bg-white/95 text-emerald-950 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-emerald-300 shadow">
+                            🎁 3D Sürpriz Ödül Sandığı
+                        </span>
+                        <span id="finale-score-pill" class="bg-amber-400 text-amber-950 text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl border-2 border-white shadow">
+                            Şampiyonluk Notu: 100 / 100
+                        </span>
+                    </div>
+
+                    <!-- 3D KARAKTERLER VE ZAFER PANKARTI (Kutu Açılınca Fırlar) -->
+                    <div id="mascot-container-3d" class="mascot-pop-3d relative z-10 flex flex-col items-center mb-1">
+                        <!-- Zafer Pankartı -->
+                        <div class="bg-gradient-to-r from-amber-200 via-white to-amber-200 border-4 border-amber-500 rounded-2xl px-4 py-2.5 shadow-xl mb-2 max-w-xs sm:max-w-sm">
+                            <div id="banner-winner-name" class="font-display font-extrabold text-base sm:text-xl text-indigo-950">
+                                ŞAMPİYON AYAZ BURAK!
+                            </div>
+                            <div id="banner-scores-line" class="font-extrabold text-xs sm:text-sm text-rose-600 mt-0.5">
+                                Notun: 100 / 100 • Efsane Zafer!
+                            </div>
+                        </div>
+
+                        <!-- Altın Taçlı Komik Karakterler -->
+                        <div id="mascot-characters-row" class="flex items-end justify-center gap-4">
+                            <!-- Ayaz Burak Maskotu -->
+                            <div id="mascot-ayaz-box" class="flex flex-col items-center">
+                                <span class="text-3xl -mb-2 drop-shadow">👑</span>
+                                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 border-4 border-white shadow-xl flex flex-col items-center justify-center relative">
+                                    <span class="text-5xl">🦁</span>
+                                    <span class="text-xs bg-rose-600 text-white font-extrabold px-2 py-0.5 rounded-full -mt-1">😍 Ayaz</span>
+                                </div>
+                            </div>
+                            <!-- Ali Efe Maskotu -->
+                            <div id="mascot-ali-box" class="flex flex-col items-center">
+                                <span class="text-3xl -mb-2 drop-shadow">👑</span>
+                                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-teal-400 to-emerald-600 border-4 border-white shadow-xl flex flex-col items-center justify-center relative">
+                                    <span class="text-5xl">🐼</span>
+                                    <span class="text-xs bg-indigo-600 text-white font-extrabold px-2 py-0.5 rounded-full -mt-1">🤩 Ali Efe</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D HEDİYE SANDIĞI GÖVDESİ VE KAPAĞI -->
+                    <div class="gift-cube-3d relative z-20 flex flex-col items-center">
+                        <!-- Kutu Kapağı -->
+                        <div class="gift-lid-3d w-44 h-9 bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-800 rounded-t-2xl border-4 border-amber-400 shadow-lg relative flex items-center justify-center">
+                            <div class="w-8 h-full bg-amber-400"></div>
+                            <span class="absolute -top-6 text-3xl">🎀</span>
+                        </div>
+                        <!-- Kutu Alt Gövde -->
+                        <div class="w-40 h-24 bg-gradient-to-b from-indigo-600 to-indigo-900 rounded-b-2xl border-x-4 border-b-4 border-amber-400 shadow-2xl relative flex items-center justify-center">
+                            <div class="w-8 h-full bg-amber-400"></div>
+                            <div class="absolute w-full h-6 bg-amber-400/90"></div>
+                            <span class="relative z-10 bg-amber-300 text-amber-950 font-extrabold text-xs px-2.5 py-0.5 rounded-full border border-amber-600">
+                                100 PUAN
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Alt Etkileşim Butonu -->
+                    <button id="btn-gift-action" class="mt-3 relative z-30 px-5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-600 shadow-lg border-2 border-white">
+                        🎁 Hediye Sandığını Aç!
+                    </button>
+                </div>
+            </div>
+
+            <!-- İki Yarışmacı Karşılaştırma Skor Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-6">
+                <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">🦁</span>
+                        <div class="text-left">
+                            <div class="font-extrabold text-lg text-amber-950">Ayaz Burak</div>
+                            <div class="text-xs font-bold text-slate-600" id="final-detail-ayaz">Engel: 33/33 • Elmas: 0</div>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-display font-extrabold text-amber-800" id="final-score-ayaz">100 Puan</div>
+                </div>
+
+                <div class="bg-teal-50 border-2 border-teal-400 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">🐼</span>
+                        <div class="text-left">
+                            <div class="font-extrabold text-lg text-teal-950">Ali Efe</div>
+                            <div class="text-xs font-bold text-slate-600" id="final-detail-ali">Engel: 33/33 • Elmas: 0</div>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-display font-extrabold text-teal-800" id="final-score-ali">100 Puan</div>
+                </div>
+            </div>
+
+            <!-- Tekrar Oyna / Menü Butonları -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="restartCurrentMode()" class="px-6 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-lg transition flex items-center gap-2">
+                    <span>🔄</span> Yeniden Yarış
+                </button>
+                <button onclick="confirmBackToMenu()" class="px-6 py-3.5 rounded-2xl font-extrabold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 transition flex items-center gap-2">
+                    <span>🏠</span> Ana Menüye Dön
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ============================================================================
+        // 1. WEB AUDIO API SES EFEKTİ MOTORU
+        // ============================================================================
+        let soundOn = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.querySelectorAll(".sound-icon").forEach(el => el.textContent = soundOn ? "🔊" : "🔇");
+            document.querySelectorAll(".sound-label").forEach(el => el.textContent = soundOn ? "Ses Açık" : "Ses Kapalı");
+            if (soundOn) {
+                ensureAudio();
+                playNote(523.25, 0.1, "sine", 0.15);
+            }
+        }
+
+        function playNote(freq, dur, type = "triangle", vol = 0.18, delay = 0) {
+            if (!soundOn) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        function sfxJumpSuccess() {
+            playNote(523.25, 0.12, "triangle", 0.2, 0);
+            playNote(659.25, 0.12, "triangle", 0.2, 0.08);
+            playNote(783.99, 0.22, "triangle", 0.22, 0.16);
+        }
+
+        function sfxSurpriseChest() {
+            [587.33, 739.99, 880, 1174.66].forEach((f, i) => playNote(f, 0.2, "triangle", 0.22, i * 0.08));
+        }
+
+        function sfxResetFail() {
+            playNote(260, 0.18, "sawtooth", 0.16, 0);
+            playNote(195, 0.22, "sawtooth", 0.16, 0.15);
+            playNote(145, 0.35, "sawtooth", 0.16, 0.3);
+        }
+
+        function sfxTickWarning() {
+            playNote(880, 0.07, "sine", 0.14, 0);
+        }
+
+        function sfxVictoryFanfare() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => playNote(f, 0.26, "triangle", 0.22, i * 0.09));
+        }
+
+        // ============================================================================
+        // 2. TEK DOSYA İNDİRME (GITHUB PAGES İÇİN INDEX.HTML İNDİR)
+        // ============================================================================
+        function downloadGameHTML() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================================
+        // 3. INLINE SVG DİYAGRAM VE SAAT ÜRETİCİLERİ
+        // ============================================================================
+        function createClockSVG(hour, minute, label = "", useRoman = false) {
+            const minuteAngle = minute * 6;
+            const hourAngle = ((hour % 12) + minute / 60) * 30;
+            const romanMap = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+            let numbersHTML = "";
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30 - 90) * (Math.PI / 180);
+                const radius = useRoman ? 39 : 41;
+                const x = 60 + radius * Math.cos(angle);
+                const y = 60 + radius * Math.sin(angle) + 3.2;
+                const displayVal = useRoman ? romanMap[i % 12] : i;
+                const fSize = useRoman ? "7.6" : "10";
+                numbersHTML += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${fSize}" font-weight="800" fill="#1e293b">${displayVal}</text>`;
+            }
+
+            let ticksHTML = "";
+            for (let i = 0; i < 60; i++) {
+                const angle = (i * 6 - 90) * (Math.PI / 180);
+                const r1 = i % 5 === 0 ? 49 : 52;
+                const r2 = 55;
+                const x1 = 60 + r1 * Math.cos(angle);
+                const y1 = 60 + r1 * Math.sin(angle);
+                const x2 = 60 + r2 * Math.cos(angle);
+                const y2 = 60 + r2 * Math.sin(angle);
+                ticksHTML += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 5 === 0 ? '#d97706' : '#94a3b8'}" stroke-width="${i % 5 === 0 ? '2' : '1'}" />`;
+            }
+
+            return `
+                <div class="inline-flex flex-col items-center bg-white p-1.5 rounded-2xl border-2 border-slate-200 shadow-sm">
+                    <svg width="96" height="96" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="57" fill="#f8fafc" stroke="${useRoman ? '#7c3aed' : '#0284c7'}" stroke-width="4"/>
+                        ${ticksHTML}
+                        ${numbersHTML}
+                        <line x1="60" y1="60" x2="60" y2="34" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" transform="rotate(${hourAngle} 60 60)"/>
+                        <line x1="60" y1="60" x2="60" y2="19" stroke="#e11d48" stroke-width="2.8" stroke-linecap="round" transform="rotate(${minuteAngle} 60 60)"/>
+                        <circle cx="60" cy="60" r="4" fill="#0f172a"/>
+                    </svg>
+                    ${label ? `<span class="mt-0.5 text-[11px] font-extrabold text-slate-600">${label}</span>` : ''}
+                </div>
+            `;
+        }
+
+        function createDigitalClockBox(text) {
+            return `<div class="bg-slate-800 text-amber-300 border-slate-600 font-mono text-lg sm:text-xl font-extrabold px-4 py-2 rounded-2xl border-4 shadow">${text}</div>`;
+        }
+
+        // Ayaz Burak Okuma Parçası ve Görselleri
+        const ayazReadingBlock = `
+            <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 sm:p-4">
+                <div class="flex flex-col md:flex-row gap-3 items-center">
+                    <div class="flex-1">
+                        <h3 class="text-center font-extrabold text-amber-950 text-sm sm:text-base mb-1.5 underline decoration-amber-400">
+                            SİNCAPLARIN KIŞ HAZIRLIĞI
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-semibold text-justify">
+                            Sonbahar rüzgârları esmeye başladığında ormanın en hareketli canlıları sincaplardır. Sincaplar kış aylarında yiyecek bulmanın zorlaşacağını bildikleri için sonbaharda büyük bir hazırlığa başlarlar. Meşe palamudu, fındık, ceviz ve çam kozalaklarını toplayarak ağaç kovuklarına veya toprağın altına kazdıkları küçük çukurlara saklarlar. Koku alma duyuları çok gelişmiş olduğu için kar yağdığında bile sakladıkları yiyeceklerin yerini kolayca bulabilirler. Üstelik unuttukları bazı palamutlar ilkbaharda filizlenerek ormana yeni ağaçlar kazandırır.
+                        </p>
+                    </div>
+                    <div class="text-5xl bg-white p-3 rounded-2xl border border-amber-200 shadow-sm">🐿️🌰🍂</div>
+                </div>
+            </div>
+        `;
+
+        // Ali Efe Okuma Parçası ve Görselleri
+        const aliReadingBlock = `
+            <div class="bg-teal-50/90 border-2 border-teal-300 rounded-2xl p-3.5 sm:p-4">
+                <div class="flex flex-col md:flex-row gap-3 items-center">
+                    <div class="flex-1">
+                        <h3 class="text-center font-extrabold text-teal-950 text-sm sm:text-base mb-1.5 underline decoration-teal-400">
+                            KARINCALARIN DAYANIŞMA DÜNYASI
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-semibold text-justify">
+                            Karıncalar, doğanın en düzenli ve çalışkan canlıları arasında yer alır. Toprağın altında yüzlerce odacıktan oluşan yuvalarında büyük bir aile hâlinde yaşarlar. Bir işçi karınca tek başına taşıyamayacağı kadar büyük bir yiyecek bulduğunda hemen yuvasına döner ve yol boyunca özel bir koku izi bırakır. Diğer karıncalar bu kokuyu takip ederek yiyeceğin yanına gelir ve el birliğiyle onu yuvaya taşırlar. Yaz boyunca yiyecek depolayan karıncalar, kış geldiğinde yer altındaki sıcak odalarında güvenle beslenirler.
+                        </p>
+                    </div>
+                    <div class="text-5xl bg-white p-3 rounded-2xl border border-teal-200 shadow-sm">🐜🍃🏡</div>
+                </div>
+            </div>
+        `;
+
+        const svgNoPedestrian = `<div class="flex justify-center"><svg width="86" height="86" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="#fff" stroke="#dc2626" stroke-width="11"/><text x="55" y="67" text-anchor="middle" font-size="36">🚶</text><line x1="22" y1="22" x2="88" y2="88" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/></svg></div>`;
+        const svgPedestrianCross = `<div class="flex justify-center"><svg width="86" height="86" viewBox="0 0 115 115"><polygon points="57.5,8 107,98 8,98" fill="#fff" stroke="#dc2626" stroke-width="10" stroke-linejoin="round"/><text x="57.5" y="76" text-anchor="middle" font-size="30">🚶</text><line x1="36" y1="86" x2="79" y2="86" stroke="#1e293b" stroke-width="3.5" stroke-dasharray="6 4"/></svg></div>`;
+
+        // ============================================================================
+        // 4. TAM 66 ÖZGÜN 3. SINIF SORUSU (33 AYAZ BURAK + 33 ALİ EFE — EKSİKSİZ)
+        // ============================================================================
+        const questionBanks = {
+            ayaz: [
+                // TÜRKÇE (1-10)
+                { id: 1, subject: "Türkçe", color: "sky", context: ayazReadingBlock, text: "Sincapların sonbahar mevsiminde büyük bir hazırlığa başlamalarının temel nedeni nedir?", options: ["Kış aylarında yiyecek bulmanın zorlaşacağını bilmeleri", "Ormandaki diğer hayvanlara yuva yapmak istemeleri", "Sonbahar yapraklarından kendilerine yatak örmeleri", "Uzun bir kış uykusuna hiç uyanmadan yatacak olmaları"], correct: 0 },
+                { id: 2, subject: "Türkçe", color: "sky", context: ayazReadingBlock, text: "Sincaplar kar yağdığında bile sakladıkları yiyeceklerin yerini nasıl kolayca bulabilirler?", options: ["Sakladıkları yerlere renkli yapraklar koydukları için", "Koku alma duyuları çok gelişmiş olduğu için", "Ağaç kovuklarının üzerine işaret çizdikleri için", "Diğer kuşlardan yardım aldıkları için"], correct: 1 },
+                { id: 3, subject: "Türkçe", color: "sky", context: ayazReadingBlock, text: "Metne göre sincapların ormana sağladığı en önemli fayda hangisidir?", options: ["Kışın ormanda yaşayan ayılara yiyecek vermeleri", "Ağaç dallarındaki kuru yaprakları temizlemeleri", "Unuttukları palamutların ilkbaharda filizlenip yeni ağaçlar oluşturması", "Ormandaki dere yataklarını genişletmeleri"], correct: 2 },
+                { id: 4, subject: "Türkçe", color: "sky", context: `<div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 text-center max-w-xl mx-auto"><span class="text-xs font-extrabold uppercase text-indigo-500 block">Sözlük Anlamı</span><p class="text-sm font-extrabold text-indigo-950">"Herhangi bir zorluk veya gecikme karşısında telaşlanmadan bekleme gücü."</p></div>`, text: "Yukarıda anlamı verilen sözcük hangi cümlede renkli yazılarak belirtilmiştir?", options: ["Fidanın büyümesini büyük bir <span class='text-emerald-600 font-extrabold underline'>sabır</span> ile bekledi.", "Yağmur başlayınca eve dönmek için <span class='text-rose-600 font-extrabold underline'>acele</span> etti.", "Karanlık koridorda yürürken <span class='text-sky-600 font-extrabold underline'>korku</span> duydu.", "Yarışmanın başlama düdüğüyle birlikte <span class='text-amber-600 font-extrabold underline'>telaş</span> içinde koştu."], correct: 0 },
+                { id: 5, subject: "Türkçe", color: "sky", context: `<div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 max-w-lg mx-auto grid grid-cols-3 gap-2 text-center text-xs font-extrabold"><div class="bg-white p-2 rounded-xl">📖 Sessiz Okuma</div><div class="bg-white p-2 rounded-xl">📚 Raf Düzeni</div><div class="bg-white p-2 rounded-xl">🤝 Kitap Paylaşımı</div></div>`, text: "Bu görsellerin yer aldığı bir metnin konusu aşağıdakilerden hangisidir?", options: ["Sağlıklı ve dengeli beslenmenin faydaları", "Trafik işaretlerine uymanın önemi", "Kütüphane kültürü ve kitap okuma alışkanlığı", "Doğa yürüyüşünde dikkat edilmesi gereken kurallar"], correct: 2 },
+                { id: 6, subject: "Türkçe", color: "sky", context: `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 text-center max-w-xl mx-auto font-extrabold text-sm sm:text-base">"Ayaz Burak <span class="text-rose-600">( 1 )</span> kitap fuarının 2 <span class="text-rose-600">( 2 )</span> gününde Bursa <span class="text-rose-600">( 3 )</span> dan gelen yazarla tanıştı <span class="text-rose-600">( 4 )</span>"</div>`, text: "Yukarıdaki numaralandırılmış yerlere gelecek noktalama işaretleriyle ilgili hangi eşleştirme yanlıştır?", options: ["1 ➡️ Virgül (,)", "2 ➡️ Nokta (.)", "3 ➡️ Kesme işareti (')", "4 ➡️ Soru işareti (?)"], correct: 3 },
+                { id: 7, subject: "Türkçe", color: "sky", context: "", text: "Aşağıdaki cümlelerin hangisinde eylem henüz gerçekleşmemiştir (gelecek zaman bildirmektedir)?", options: ["Dün akşam bütün hikâye kitabını bitirdim.", "Şu anda masamda resim defterimi boyuyorum.", "Önümüzdeki hafta sonu dedemlerle balık tutmaya gideceğiz.", "Sabah erkenden uyanıp kahvaltımı yaptım."], correct: 2 },
+                { id: 8, subject: "Türkçe", color: "sky", context: "", text: "Aşağıdaki sözcük çiftlerinden hangisi anlam ilişkisi bakımından diğerlerinden farklıdır?", options: ["doktor - hekim", "kalp - yürek", "uzun - kısa", "öğrenci - talebe"], correct: 2 },
+                { id: 9, subject: "Türkçe", color: "sky", context: `<div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 text-xs sm:text-sm font-bold space-y-1"><div><strong>1.</strong> Şimdi fırından çıkan sıcacık kekin kokusunu duyuyorum. (⏺️)</div><div><strong>2.</strong> Biraz soğuyunca keki dilimleyip afiyetle yiyeceğiz. (➡️)</div><div><strong>3.</strong> Önce annemle birlikte un, süt ve yumurtayı çırptık. (⬅️)</div><div><strong>4.</strong> Ardından kek hamurunu kalıba döküp fırına verdik. (⬅️)</div></div>`, text: "Yukarıdaki olayların oluş sırasına göre sıralanışı ve zaman sembolleri hangi seçenekte doğru verilmiştir?", options: ["4 (⬅️) - 3 (⬅️) - 1 (⏺️) - 2 (➡️)", "3 (⬅️) - 4 (⬅️) - 1 (⏺️) - 2 (➡️)", "3 (⬅️) - 1 (⏺️) - 4 (⬅️) - 2 (➡️)", "3 (⬅️) - 4 (⬅️) - 2 (➡️) - 1 (⏺️)"], correct: 1 },
+                { id: 10, subject: "Türkçe", color: "sky", context: `<div class="text-center text-3xl bg-sky-50 border-2 border-sky-200 rounded-2xl p-2 max-w-xs mx-auto">👦 ⛄ 👧 ❄️</div>`, text: "Yukarıdaki görselin yer aldığı bir metnin sonuç bölümü aşağıdakilerden hangisi olabilir?", options: ["Sabah pencereden bakan Kerem, her yerin karla kaplandığını görünce sevindi.", "Kalın montunu ve eldivenlerini giyerek hemen mahalledeki bahçeye koştu.", "Arkadaşı Elif ile birlikte kocaman kar topları yuvarlayıp üst üste koydular.", "Burnuna havuç taktıkları kardan adamın etrafında neşeyle fotoğraf çektirdiler."], correct: 3 },
+                // MATEMATİK (11-20)
+                { id: 11, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center gap-3">${createClockSVG(3, 25, "1. Saat")}${createClockSVG(7, 40, "2. Saat")}</div>`, text: "Yukarıdaki saatlerle okunuşları eşleştirildiğinde hangi okunuş dışarıda kalır?", options: ["Saat üçü yirmi beş geçiyor.", "Saat sekize yirmi var.", "Saat yediyi yirmi geçiyor.", "03:25"], correct: 2 },
+                { id: 12, subject: "Matematik", color: "indigo", context: "", text: "Aşağıdaki saatlerden hangisinin öğleden sonraki dijital yazılışı yanlış verilmiştir?", options: [`<div class="flex items-center gap-2">${createClockSVG(2, 15)} <span>➡️ 14:15</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(5, 45)} <span>➡️ 17:45</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(8, 30)} <span>➡️ 19:30</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(10, 5)} <span>➡️ 22:05</span></div>`], correct: 2 },
+                { id: 13, subject: "Matematik", color: "indigo", context: "", text: "Bir duvar saatinde akrep 10 ile 11 arasında, yelkovan 9'un üzerindedir. Bu saat gece okunduğunda dijital saatte nasıl görünür?", options: ["22:45", "23:45", "22:15", "10:45"], correct: 0 },
+                { id: 14, subject: "Matematik", color: "indigo", context: `<div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 max-w-md mx-auto text-center font-extrabold text-sm text-amber-950">1 dk 14 sn = ..... sn &nbsp;|&nbsp; 1 dk 38 sn = ..... sn</div>`, text: "Aşağıdakilerden hangisi kutulardaki dönüşümlerde noktalı yerlere yazılması gereken sayılardan değildir?", options: ["74", "88", "98", "74 ve 98 sayılarının toplamı olan 172"], correct: 1 },
+                { id: 15, subject: "Matematik", color: "indigo", context: "", text: "Bir şarkıyı Ayaz Burak 1 dakika 4 saniyede, Efe 59 saniyede, Mert 68 saniyede, Kaan ise 61 saniyede söylemiştir. Şarkıyı en uzun sürede söyleyen kimdir?", options: ["Ayaz Burak", "Efe", "Mert", "Kaan"], correct: 2 },
+                { id: 16, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center">${createClockSVG(6, 15, "Romen Rakamlı", true)}</div>`, text: "Yandaki Romen rakamlı saat kaçı göstermektedir?", options: ["06:15", "03:30", "06:45", "07:15"], correct: 0 },
+                { id: 17, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center gap-3">${createDigitalClockBox("XIV : XII")}${createDigitalClockBox("IX : XVIII")}</div>`, text: "Aşağıdakilerden hangisi yukarıdaki saatlerden birinin okunuşu değildir?", options: ["On dördü on iki geçiyor.", "Dokuzu on sekiz geçiyor.", "On ikiyi on dört geçiyor.", "14:12 ve 09:18 saatlerinden biri"], correct: 2 },
+                { id: 18, subject: "Matematik", color: "indigo", context: `<div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 max-w-md mx-auto text-center font-extrabold text-sm text-sky-950">89 saniye = .... dakika .... saniye</div>`, text: "Yukarıdaki eşitlikte noktalı yerlere yazılması gereken sayıların toplamı kaçtır?", options: ["29", "30", "31", "32"], correct: 1 },
+                { id: 19, subject: "Matematik", color: "indigo", context: "", text: "Saat XIX'dan XXXV dakika sonra saat kaçı gösterir?", options: [`<div class="flex items-center gap-2">${createClockSVG(7, 35)} <span>(19:35)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(7, 25)} <span>(19:25)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(8, 35)} <span>(20:35)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(6, 35)} <span>(18:35)</span></div>`], correct: 0 },
+                { id: 20, subject: "Matematik", color: "indigo", context: `<div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 text-center text-xs sm:text-sm font-extrabold text-indigo-950">👦 "15:30'da yüzme kursum başlıyor." &nbsp;•&nbsp; 👧 "Benim piyano kursum senden 40 dk sonra başlıyor."</div>`, text: "Konuşmalarına göre aşağıdakilerden hangisi çocukların kurslarının başlama saatlerinden biri değildir?", options: [`<div class="flex items-center gap-2">${createClockSVG(3, 30)} <span>03:30 (15:30)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(4, 10)} <span>04:10 (16:10)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(3, 40)} <span>03:40 (15:40)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(4, 10)} <span>Öğleden sonra 16:10</span></div>`], correct: 2 },
+                // FEN BİLİMLERİ (21-25)
+                { id: 21, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-rose-50 p-2 rounded-2xl border border-rose-200"><div class="bg-white p-1.5 rounded-xl">1. 🌰 Tohum</div><div class="bg-white p-1.5 rounded-xl">2. 🌱 Fide</div><div class="bg-white p-1.5 rounded-xl">3. 🌼 Çiçek</div><div class="bg-white p-1.5 rounded-xl">4. 🍅 Meyve</div></div>`, text: "Domates bitkisinin yaşam döngüsü şemasında 2 numaralı aşamada aşağıdakilerden hangisi gerçekleşir?", options: ["Domates tohumu çimlenerek kök ve gövde oluşturup fide verir.", "Bitki kırmızı domates meyveleri oluşturur.", "Bitki kuruyarak yaşam döngüsünü tamamlar.", "Sarı çiçekler tozlaşma yapar."], correct: 0 },
+                { id: 22, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-rose-50 p-2 rounded-2xl border border-rose-200"><div class="bg-white p-1.5 rounded-xl">1. 🌰 Tohum</div><div class="bg-white p-1.5 rounded-xl">2. 🌱 Fide</div><div class="bg-white p-1.5 rounded-xl">3. 🌼 Çiçek</div><div class="bg-white p-1.5 rounded-xl">4. 🍅 Meyve</div></div>`, text: "Yeni domates tohumlarının içinde oluştuğu meyveli ergin bitki aşaması kaç numarayla gösterilmiştir?", options: ["1", "2", "3", "4"], correct: 3 },
+                { id: 23, subject: "Fen Bilimleri", color: "emerald", context: "", text: "Aşağıdaki özelliklerden hangisi hem bitkilere hem de hayvanlara ait ortak bir özelliktir?", options: ["Kökleriyle toprağa bağlı yaşama", "Büyüme, gelişme ve çoğalma", "Kanatlarıyla gökyüzünde uçabilme", "Sadece yumurtayla çoğalma"], correct: 1 },
+                { id: 24, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-sky-50 p-2 rounded-2xl border border-sky-200"><div class="bg-white p-1.5 rounded-xl">1. 🫧 Yumurta</div><div class="bg-white p-1.5 rounded-xl">2. 🍤 Larva</div><div class="bg-white p-1.5 rounded-xl">3. 🐟 Yavru</div><div class="bg-white p-1.5 rounded-xl">4. 🐠 Ergin</div></div>`, text: "Yukarıdaki balığın yaşam döngüsü incelendiğinde aşağıdakilerden hangisi söylenebilir?", options: ["Balıklar doğurarak çoğalan canlılardır.", "Balıklar yumurtayla çoğalır ve yumurtadan çıktıktan sonra büyüyüp gelişir.", "Yavru balıklar yumurtadan çıkar çıkmaz ergin balık büyüklüğündedir.", "Balıklar karada yuva yaparak çoğalır."], correct: 1 },
+                { id: 25, subject: "Fen Bilimleri", color: "emerald", context: "", text: "Bir kelebeğin yaşam döngüsü aşamaları hangi seçenekte doğru sıralanmıştır?", options: ["🥚 Yumurta ➡️ 🐛 Tırtıl ➡️ 🟤 Koza ➡️ 🦋 Kelebek", "🐛 Tırtıl ➡️ 🥚 Yumurta ➡️ 🟤 Koza ➡️ 🦋 Kelebek", "🥚 Yumurta ➡️ 🟤 Koza ➡️ 🐛 Tırtıl ➡️ 🦋 Kelebek", "🦋 Kelebek ➡️ 🟤 Koza ➡️ 🐛 Tırtıl ➡️ 🥚 Yumurta"], correct: 0 },
+                // HAYAT BİLGİSİ (26-30)
+                { id: 26, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Çevrim içi (internet) ortamlarda güvenliğimizi korumak için aşağıdakilerden hangisini yapmalıyız?", options: ["Şifrelerimizi en yakın arkadaşlarımızla paylaşmalıyız.", "Tanımadığımız kişilere ev adresimizi ve telefon numaramızı vermemeliyiz.", "Karşımıza çıkan her reklama ve bağlantıya tıklamalıyız.", "Ailemizden gizli sosyal medya hesapları açmalıyız."], correct: 1 },
+                { id: 27, subject: "Hayat Bilgisi", color: "amber", context: "", text: "İnternette bizi korkutan veya rahatsız eden bir durumla karşılaştığımızda ilk olarak ne yapmalıyız?", options: ["Durumu hemen annemize, babamıza veya öğretmenimize anlatmalıyız.", "Mesajı gönderen kişiye kızgın ifadeler yazmalıyız.", "Hiç kimseye söylemeden kendi başımıza çözmeye çalışmalıyız.", "Kişisel bilgilerimizi gönderip kim olduğunu sormalıyız."], correct: 0 },
+                { id: 28, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Trafik ışıklarının bulunduğu bir yaya geçidinde yayalar için hangi ışık yandığında karşıya geçmek güvenlidir?", options: ["Yayalara kırmızı ışık yandığında", "Yayalara yeşil ışık yandığında ve araçlar durduğunda", "Araçlara yeşil ışık yandığında", "Sarı ışık yanıp sönerken koşarak"], correct: 1 },
+                { id: 29, subject: "Hayat Bilgisi", color: "amber", context: svgNoPedestrian, text: "Yanda görseli verilen trafik işaret levhasının anlamı aşağıdakilerden hangisidir?", options: ["Yaya geçidi", "Okul geçidi", "Yaya giremez", "Bisiklet yolu"], correct: 2 },
+                { id: 30, subject: "Hayat Bilgisi", color: "amber", context: `<div class="grid grid-cols-3 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-indigo-50 p-2 rounded-2xl border border-indigo-200"><div class="bg-white p-1.5 rounded-xl">🔐 Güçlü Şifre</div><div class="bg-white p-1.5 rounded-xl">🚫 Bilgi Verme</div><div class="bg-white p-1.5 rounded-xl">👨‍👩‍👦 Ailene Danış</div></div>`, text: "Yukarıdaki güvenli internet şemasına göre aşağıdakilerden hangisi yanlıştır?", options: ["Tahmin edilmesi zor, güçlü şifreler kullanmalıyız.", "Tanımadığımız kişilere kimlik ve adres bilgisi vermemeliyiz.", "Karşılaştığımız sorunları ailemize danışmalıyız.", "Şifremizi ve ev adresimizi oyun sohbetlerinde herkesle paylaşmalıyız."], correct: 3 },
+                // İNGİLİZCE (31-33)
+                { id: 31, subject: "İngilizce", color: "rose", context: `<div class="text-center text-3xl bg-emerald-50 border border-emerald-200 rounded-2xl p-2 max-w-xs mx-auto">🌷 🌼 🦋 🌸</div>`, text: "Çiçeklerin açtığı ve kelebeklerin uçuştuğu yandaki görsel hangi mevsimi göstermektedir?", options: ["Spring (İlkbahar)", "Winter (Kış)", "Autumn (Sonbahar)", "Summer (Yaz)"], correct: 0 },
+                { id: 32, subject: "İngilizce", color: "rose", context: `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5 max-w-md mx-auto font-extrabold text-sm">👦 Ayaz : What lesson is it now? &nbsp;•&nbsp; 👧 Ece : .................</div>`, text: "Yukarıdaki konuşmada Ece, Ayaz'a hangi yanıtı vermiş olamaz?", options: ["It's English.", "It's Maths.", "It's Science.", "It's Schoolbag."], correct: 3 },
+                { id: 33, subject: "İngilizce", color: "rose", context: `<div class="text-center text-3xl bg-sky-50 border border-sky-200 rounded-2xl p-2 max-w-xs mx-auto">❄️ ⛄ 🧣</div>`, text: "Görsele göre \"How is the weather today?\" sorusuna hangi yanıt verilmelidir?", options: ["It's hot and sunny.", "It's snowy and cold.", "It's rainy and warm.", "It's windy."], correct: 1 }
+            ],
+
+            ali: [
+                // TÜRKÇE (1-10)
+                { id: 1, subject: "Türkçe", color: "sky", context: aliReadingBlock, text: "Bir işçi karınca tek başına taşıyamayacağı büyüklükte bir yiyecek bulduğunda arkadaşlarına yol göstermek için ne yapar?", options: ["Yuvasına dönerken yol boyunca özel bir koku izi bırakır.", "Yüksek bir taşın üzerine çıkıp kanatlarını çırpar.", "Yiyeceği küçük parçalara ayırıp toprağın altına gömer.", "Diğer böceklerden yiyeceği taşımak için yardım ister."], correct: 0 },
+                { id: 2, subject: "Türkçe", color: "sky", context: aliReadingBlock, text: "Metne göre karıncaların kış mevsiminde güvenle beslenebilmelerinin temel sebebi nedir?", options: ["Kış aylarında yaprakların hiç dökülmemesi", "Yaz boyunca yuvalarındaki odacıklara yiyecek depolamaları", "Kış gelince sıcak ülkelere göç etmeleri", "Yer altındaki tünellerde sadece su içerek yaşamaları"], correct: 1 },
+                { id: 3, subject: "Türkçe", color: "sky", context: aliReadingBlock, text: "Bu okuma parçasına aşağıdakilerden hangisi en uygun başlık olabilir?", options: ["Ormandaki Kuşların Göçü", "Kış Uykusuna Yatan Hayvanlar", "Çalışkan ve Yardımsever Karıncalar", "Yer Altındaki Su Kaynakları"], correct: 2 },
+                { id: 4, subject: "Türkçe", color: "sky", context: `<div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 text-center max-w-xl mx-auto"><span class="text-xs font-extrabold uppercase text-indigo-500 block">Sözlük Anlamı</span><p class="text-sm font-extrabold text-indigo-950">"Bir topluluğu oluşturan bireylerin duygu ve ortak çıkarlarda birbirine bağlanması, el birliği."</p></div>`, text: "Yukarıda anlamı verilen sözcük hangi cümlede renkli yazılarak belirtilmiştir?", options: ["Mahalle sakinleri parkı temizlerken harika bir <span class='text-emerald-600 font-extrabold underline'>dayanışma</span> örneği gösterdi.", "Ali Efe yeni bisikletine binince büyük bir <span class='text-rose-600 font-extrabold underline'>mutluluk</span> duydu.", "Gök gürültüsünü duyunca pencereden dışarıya <span class='text-sky-600 font-extrabold underline'>endişe</span> ile baktı.", "Yarışmanın başlama düdüğüyle birlikte <span class='text-amber-600 font-extrabold underline'>telaş</span> içinde koştu."], correct: 0 },
+                { id: 5, subject: "Türkçe", color: "sky", context: `<div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 max-w-lg mx-auto grid grid-cols-3 gap-2 text-center text-xs font-extrabold"><div class="bg-white p-2 rounded-xl">🚰 Musluğu Kapat</div><div class="bg-white p-2 rounded-xl">♻️ Atıkları Ayır</div><div class="bg-white p-2 rounded-xl">💡 Enerji Koru</div></div>`, text: "Bu görsellerin yer aldığı bir metnin konusu aşağıdakilerden hangisidir?", options: ["Sağlıklı ve dengeli beslenmenin kuralları", "Okul kütüphanesinde uyulması gereken kurallar", "Doğal kaynaklarımızı ve çevremizi tasarruflu kullanma bilinci", "Spor yapmanın vücut sağlığımıza faydaları"], correct: 2 },
+                { id: 6, subject: "Türkçe", color: "sky", context: `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 text-center max-w-xl mx-auto font-extrabold text-sm sm:text-base">"Ali Efe <span class="text-rose-600">( 1 )</span> fen dersinin 4 <span class="text-rose-600">( 2 )</span> ünitesinde İzmir <span class="text-rose-600">( 3 )</span> in doğal güzelliklerini öğrendi <span class="text-rose-600">( 4 )</span>"</div>`, text: "Yukarıdaki numaralandırılmış yerlere gelecek noktalama işaretleriyle ilgili hangi eşleştirme yanlıştır?", options: ["1 ➡️ Virgül (,)", "2 ➡️ Nokta (.)", "3 ➡️ Kesme işareti (')", "4 ➡️ Ünlem işareti (!)"], correct: 3 },
+                { id: 7, subject: "Türkçe", color: "sky", context: "", text: "Aşağıdaki cümlelerin hangisinde eylem konuşma anında (şimdiki zaman) gerçekleşmektedir?", options: ["Dün akşam dedemlerle birlikte eski fotoğraflara baktık.", "Şu anda çalışma masamda su tasarrufu afişi boyuyorum.", "Yarın sabah erkenden okul gezisine katılacağız.", "Geçen hafta kütüphaneden iki yeni kitap ödünç aldım."], correct: 1 },
+                { id: 8, subject: "Türkçe", color: "sky", context: "", text: "Aşağıdaki sözcük çiftlerinden hangisi anlam ilişkisi bakımından diğerlerinden farklıdır?", options: ["cevap - yanıt", "vatan - yurt", "hızlı - yavaş", "konuk - misafir"], correct: 2 },
+                { id: 9, subject: "Türkçe", color: "sky", context: `<div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 text-xs sm:text-sm font-bold space-y-1"><div><strong>1.</strong> Şimdi diktiğimiz çam fidanına can suyu veriyoruz. (⏺️)</div><div><strong>2.</strong> Yıllar sonra bu fidanın gölgesinde piknik yapacağız. (➡️)</div><div><strong>3.</strong> Önce okul bahçesinde kürekle küçük bir çukur kazdık. (⬅️)</div><div><strong>4.</strong> Ardından fidanı çukura yerleştirip kökünü toprakla örttük. (⬅️)</div></div>`, text: "Fidan dikme olaylarının oluş sırasına göre sıralanışı ve zaman sembolleri hangi seçenekte doğru gösterilmiştir?", options: ["4 (⬅️) - 3 (⬅️) - 1 (⏺️) - 2 (➡️)", "3 (⬅️) - 4 (⬅️) - 1 (⏺️) - 2 (➡️)", "3 (⬅️) - 1 (⏺️) - 4 (⬅️) - 2 (➡️)", "3 (⬅️) - 4 (⬅️) - 2 (➡️) - 1 (⏺️)"], correct: 1 },
+                { id: 10, subject: "Türkçe", color: "sky", context: `<div class="text-center text-3xl bg-emerald-50 border border-emerald-200 rounded-2xl p-2 max-w-xs mx-auto">🧑‍🎓 📦 🕊️ 🌳</div>`, text: "Yukarıdaki görselin yer aldığı bir metnin sonuç bölümü aşağıdakilerden hangisi olabilir?", options: ["Ali Efe okuldan dönerken kaldırımda kanadı incinmiş minik bir kuş buldu.", "Babasıyla birlikte kuşu veterinere götürüp tedavisini yaptırdılar.", "Kuşun kanadı tamamen iyileşince Ali Efe pencereyi açtı ve minik kuş gökyüzüne uçtu.", "Minik kuş ilk gün korktuğu için kutunun köşesinde sessizce bekledi."], correct: 2 },
+                // MATEMATİK (11-20)
+                { id: 11, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center gap-3">${createClockSVG(4, 20, "1. Saat")}${createClockSVG(9, 45, "2. Saat")}</div>`, text: "Yukarıdaki saatlerle okunuşları eşleştirildiğinde hangi okunuş dışarıda kalır?", options: ["Saat dördü yirmi geçiyor.", "Saat ona çeyrek var.", "Saat dokuzu on beş geçiyor.", "04:20"], correct: 2 },
+                { id: 12, subject: "Matematik", color: "indigo", context: "", text: "Aşağıdaki saatlerden hangisinin öğleden sonraki dijital yazılışı yanlış verilmiştir?", options: [`<div class="flex items-center gap-2">${createClockSVG(1, 35)} <span>➡️ 13:35</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(4, 50)} <span>➡️ 16:50</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(7, 25)} <span>➡️ 18:25</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(11, 15)} <span>➡️ 23:15</span></div>`], correct: 2 },
+                { id: 13, subject: "Matematik", color: "indigo", context: "", text: "Bir duvar saatinde akrep 9 ile 10 arasında, yelkovan 8'in üzerindedir. Bu saat akşam okunduğunda dijital saatte nasıl görünür?", options: ["21:40", "22:40", "21:20", "09:40"], correct: 0 },
+                { id: 14, subject: "Matematik", color: "indigo", context: `<div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 max-w-md mx-auto text-center font-extrabold text-sm text-amber-950">1 dk 16 sn = ..... sn &nbsp;|&nbsp; 1 dk 41 sn = ..... sn</div>`, text: "Aşağıdakilerden hangisi kutulardaki dönüşümlerde noktalı yerlere yazılması gereken sayılardan değildir?", options: ["76", "91", "101", "76 ve 101 sayılarının toplamı olan 177"], correct: 1 },
+                { id: 15, subject: "Matematik", color: "indigo", context: "", text: "Yüzme yarışında Ali Efe 53 saniyede, Can 1 dakikada, Deniz 64 saniyede, Emir ise 57 saniyede havuzu tamamlamıştır. Yarışı birinci olarak (en kısa sürede) bitiren kimdir?", options: ["Ali Efe", "Can", "Deniz", "Emir"], correct: 0 },
+                { id: 16, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center">${createClockSVG(8, 15, "Romen Rakamlı", true)}</div>`, text: "Yandaki Romen rakamlı saat kaçı göstermektedir?", options: ["08:15", "03:40", "08:45", "09:15"], correct: 0 },
+                { id: 17, subject: "Matematik", color: "indigo", context: `<div class="flex justify-center gap-3">${createDigitalClockBox("XV : XIII")}${createDigitalClockBox("X : XIX")}</div>`, text: "Aşağıdakilerden hangisi yukarıdaki saatlerden birinin okunuşu değildir?", options: ["On beşi on üç geçiyor.", "Onu on dokuz geçiyor.", "On üçü on beş geçiyor.", "15:13 ve 10:19 saatlerinden biri"], correct: 2 },
+                { id: 18, subject: "Matematik", color: "indigo", context: `<div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 max-w-md mx-auto text-center font-extrabold text-sm text-sky-950">92 saniye = .... dakika .... saniye</div>`, text: "Yukarıdaki eşitlikte noktalı yerlere yazılması gereken sayıların toplamı kaçtır?", options: ["32", "33", "34", "35"], correct: 1 },
+                { id: 19, subject: "Matematik", color: "indigo", context: "", text: "Saat XVII'den XL dakika sonra saat kaçı gösterir?", options: [`<div class="flex items-center gap-2">${createClockSVG(5, 40)} <span>(17:40)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(5, 20)} <span>(17:20)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(6, 40)} <span>(18:40)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(4, 40)} <span>(16:40)</span></div>`], correct: 0 },
+                { id: 20, subject: "Matematik", color: "indigo", context: `<div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-2.5 text-center text-xs sm:text-sm font-extrabold text-teal-950">👦 "14:30'da gitar dersim başlıyor." &nbsp;•&nbsp; 👧 "Benim robotik kursum senden 50 dk sonra başlıyor."</div>`, text: "Konuşmalarına göre aşağıdakilerden hangisi çocukların kurslarının başlama saatlerinden biri değildir?", options: [`<div class="flex items-center gap-2">${createClockSVG(2, 30)} <span>02:30 (14:30)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(3, 20)} <span>03:20 (15:20)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(2, 50)} <span>02:50 (14:50)</span></div>`, `<div class="flex items-center gap-2">${createClockSVG(3, 20)} <span>Öğleden sonra 15:20</span></div>`], correct: 2 },
+                // FEN BİLİMLERİ (21-25)
+                { id: 21, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-rose-50 p-2 rounded-2xl border border-rose-200"><div class="bg-white p-1.5 rounded-xl">1. 🌰 Tohum</div><div class="bg-white p-1.5 rounded-xl">2. 🌱 Fide</div><div class="bg-white p-1.5 rounded-xl">3. 🌸 Çiçek</div><div class="bg-white p-1.5 rounded-xl">4. 🍓 Çilek</div></div>`, text: "Çilek bitkisinin yaşam döngüsü şemasında 2 numaralı aşamada aşağıdakilerden hangisi gerçekleşir?", options: ["Çilek tohumu su ve uygun sıcaklıkta çimlenerek kök ve yaprak oluşturup fide verir.", "Bitki kırmızı çilek meyveleri oluşturur.", "Bitki kuruyarak yaşam döngüsünü tamamlar.", "Beyaz çiçekler dökülerek tohuma dönüşür."], correct: 0 },
+                { id: 22, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-rose-50 p-2 rounded-2xl border border-rose-200"><div class="bg-white p-1.5 rounded-xl">1. 🌰 Tohum</div><div class="bg-white p-1.5 rounded-xl">2. 🌱 Fide</div><div class="bg-white p-1.5 rounded-xl">3. 🌸 Çiçek</div><div class="bg-white p-1.5 rounded-xl">4. 🍓 Çilek</div></div>`, text: "Yeni çilek tohumlarını üzerinde barındıran olgun meyve aşaması kaç numarayla gösterilmiştir?", options: ["1", "2", "3", "4"], correct: 3 },
+                { id: 23, subject: "Fen Bilimleri", color: "emerald", context: `<div class="grid grid-cols-4 gap-2 max-w-md mx-auto text-center text-xs font-extrabold bg-teal-50 p-2 rounded-2xl border border-teal-200"><div class="bg-white p-1.5 rounded-xl">1. 🫧 Yumurta</div><div class="bg-white p-1.5 rounded-xl">2. 🐟 İribaş</div><div class="bg-white p-1.5 rounded-xl">3. 🦎 Yavru</div><div class="bg-white p-1.5 rounded-xl">4. 🐸 Kurbağa</div></div>`, text: "Yukarıdaki kurbağanın yaşam döngüsü incelendiğinde aşağıdakilerden hangisi söylenebilir?", options: ["Kurbağalar doğurarak çoğalan canlılardır.", "Kurbağalar yumurtayla çoğalır; iribaş döneminden geçip büyüyerek ergin kurbağa olur.", "İribaşlar yumurtadan çıkar çıkmaz karada zıplayabilir.", "Kurbağalar yaşamları boyunca hiç değişime uğramaz."], correct: 1 },
+                { id: 24, subject: "Fen Bilimleri", color: "emerald", context: "", text: "Bir kelebeğin yaşam döngüsü aşamaları hangi seçenekte doğru sıralanmıştır?", options: ["🥚 Yumurta ➡️ 🐛 Tırtıl ➡️ 🟤 Koza ➡️ 🦋 Kelebek", "🐛 Tırtıl ➡️ 🥚 Yumurta ➡️ 🟤 Koza ➡️ 🦋 Kelebek", "🥚 Yumurta ➡️ 🟤 Koza ➡️ 🐛 Tırtıl ➡️ 🦋 Kelebek", "🦋 Kelebek ➡️ 🟤 Koza ➡️ 🐛 Tırtıl ➡️ 🥚 Yumurta"], correct: 0 },
+                { id: 25, subject: "Fen Bilimleri", color: "emerald", context: "", text: "Aşağıdaki özelliklerden hangisi bütün canlıların (insan, hayvan ve bitkilerin) ortak özelliklerinden biridir?", options: ["Beslenme, büyüme ve solunum yapma", "Kökleriyle toprağa bağlı yaşama", "Kanatlarıyla gökyüzünde uçma", "Yüzgeçleriyle suda yüzme"], correct: 0 },
+                // HAYAT BİLGİSİ (26-30)
+                { id: 26, subject: "Hayat Bilgisi", color: "amber", context: svgPedestrianCross, text: "Yanda görseli verilen trafik işaret levhasının anlamı aşağıdakilerden hangisidir?", options: ["Yaya geçidi", "Yaya giremez", "Bisiklet yolu", "Hastane"], correct: 0 },
+                { id: 27, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Çevrim içi ortamlarda tanımadığımız bir kişi bizden şifremizi ve ev adresimizi isterse nasıl davranmalıyız?", options: ["Kişisel bilgilerimizi ve şifremizi kesinlikle paylaşmamalı, durumu aile büyüklerimize bildirmeliyiz.", "Sadece ev adresimizi yazıp şifremizi gizlemeliyiz.", "Oyun arkadaşı olduğumuz için tüm bilgilerimizi vermeliyiz.", "Kimseye söylemeden sohbet etmeye devam etmeliyiz."], correct: 0 },
+                { id: 28, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Evde veya çevremizde yangın, kaza ya da acil sağlık durumu yaşandığında aramamız gereken tek acil çağrı numarası hangisidir?", options: ["112", "118", "182", "153"], correct: 0 },
+                { id: 29, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Aşağıdaki alanlardan hangisi çocukların güvenle oyun oynayabileceği yerlerden biridir?", options: ["Apartman otoparkları ve araç giriş çıkışları", "Belediyenin düzenlediği güvenli çocuk oyun parkları", "İnşaat alanlarının çevresi", "Araç trafiğinin yoğun olduğu cadde kenarları"], correct: 1 },
+                { id: 30, subject: "Hayat Bilgisi", color: "amber", context: "", text: "Bisiklet veya kaykay sürerken olası düşmelerde başımızı ve eklemlerimizi korumak için aşağıdakilerden hangisini mutlaka takmalıyız?", options: ["Güneş gözlüğü ve şapka", "Kulaklık ve atkı", "Kask, dizlik ve dirseklik", "Eldiven ve bere"], correct: 2 },
+                // İNGİLİZCE (31-33)
+                { id: 31, subject: "İngilizce", color: "rose", context: `<div class="text-center text-3xl bg-amber-50 border border-amber-200 rounded-2xl p-2 max-w-xs mx-auto">🍂 🍁 🌬️ 🌳</div>`, text: "Yaprakların sararıp döküldüğü yandaki görsel hangi mevsimi göstermektedir?", options: ["Autumn (Sonbahar)", "Spring (İlkbahar)", "Summer (Yaz)", "Winter (Kış)"], correct: 0 },
+                { id: 32, subject: "İngilizce", color: "rose", context: `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5 max-w-md mx-auto font-extrabold text-sm">🧑‍🎓 Ali Efe : What is in your school bag? &nbsp;•&nbsp; 👧 Zeynep : .................</div>`, text: "Yukarıdaki konuşmada Zeynep, Ali Efe'ye hangi yanıtı vermiş olamaz?", options: ["My pencil case.", "Two notebooks.", "A blue ruler.", "It is snowy today."], correct: 3 },
+                { id: 33, subject: "İngilizce", color: "rose", context: `<div class="text-center text-3xl bg-sky-50 border border-sky-200 rounded-2xl p-2 max-w-xs mx-auto">☀️ 🌬️ 🍃</div>`, text: "Görsele göre \"How is the weather today?\" sorusuna hangi yanıt verilmelidir?", options: ["It's rainy and cold.", "It's sunny and windy.", "It's snowy and freezing.", "It's cloudy."], correct: 1 }
+            ]
+        };
+
+        // ============================================================================
+        // 5. LOBİ SEKMELERİ VE PEERJS ÇEVRİMİÇİ İKİ TELEFON BAĞLANTI MOTORU
+        // ============================================================================
+        let selectedMode = "online";
+        let hostCharChoice = "ayaz";
+        let peerInstance = null;
+        let dataConn = null;
+        let currentRoomCode = "";
+
+        window.onload = function() {
+            // URL hash içinde #join=XXXX varsa otomatik 2. telefon katılma kutusunu doldur
+            const hash = window.location.hash || "";
+            const match = hash.match(/join=(\d{4})/);
+            if (match) {
+                selectModeTab("online");
+                document.getElementById("join-code-input").value = match[1];
+                const st = document.getElementById("join-status-text");
+                st.classList.remove("hidden");
+                st.textContent = `🔗 Davet bağlantısı algılandı! Oda kodu (${match[1]}) hazır, "Odaya Bağlan" butonuna bas.`;
+            }
+        };
+
+        function selectModeTab(mode) {
+            selectedMode = mode;
+            ["online", "local2p", "solo"].forEach(m => {
+                const card = document.getElementById(`mode-card-${m}`);
+                const panel = document.getElementById(`panel-${m}`);
+                if (m === mode) {
+                    card.classList.remove("border-slate-200");
+                    card.classList.add(m === "online" ? "border-sky-500" : m === "local2p" ? "border-amber-500" : "border-emerald-500");
+                    panel.classList.remove("hidden");
+                } else {
+                    card.classList.remove("border-sky-500", "border-amber-500", "border-emerald-500");
+                    card.classList.add("border-slate-200");
+                    panel.classList.add("hidden");
+                }
+            });
+        }
+
+        function setHostChar(charKey) {
+            hostCharChoice = charKey;
+            const bAyaz = document.getElementById("host-char-ayaz");
+            const bAli = document.getElementById("host-char-ali");
+            if (charKey === "ayaz") {
+                bAyaz.className = "p-2.5 rounded-xl border-2 border-amber-500 bg-amber-100 font-extrabold text-xs sm:text-sm text-amber-950 flex items-center justify-center gap-1.5";
+                bAli.className = "p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1.5";
+            } else {
+                bAli.className = "p-2.5 rounded-xl border-2 border-teal-500 bg-teal-100 font-extrabold text-xs sm:text-sm text-teal-950 flex items-center justify-center gap-1.5";
+                bAyaz.className = "p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1.5";
+            }
+        }
+
+        function createOnlineRoom() {
+            ensureAudio();
+            if (typeof Peer === "undefined") {
+                showSimpleAlert("İnternet bağlantısı veya PeerJS kütüphanesi yüklenemedi. Lütfen internetinizi kontrol edin veya 'Tek Cihazda Sıra Tabanlı' modunu seçin.");
+                return;
+            }
+
+            if (peerInstance) {
+                try { peerInstance.destroy(); } catch (e) {}
+            }
+
+            currentRoomCode = String(Math.floor(1000 + Math.random() * 9000));
+            const peerId = `orman-macera-${currentRoomCode}`;
+
+            document.getElementById("btn-create-room").disabled = true;
+            document.getElementById("btn-create-room").textContent = "⏳ Oda Kuruluyor...";
+
+            peerInstance = new Peer(peerId);
+
+            peerInstance.on("open", () => {
+                document.getElementById("btn-create-room").textContent = "✅ Oda Hazır!";
+                document.getElementById("host-room-box").classList.remove("hidden");
+                document.getElementById("host-room-code").textContent = currentRoomCode;
+                playNote(587.33, 0.15, "triangle", 0.2);
+            });
+
+            peerInstance.on("connection", (conn) => {
+                dataConn = conn;
+                setupPeerEvents(true);
+            });
+
+            peerInstance.on("error", (err) => {
+                document.getElementById("btn-create-room").disabled = false;
+                document.getElementById("btn-create-room").textContent = "🚀 4 Haneli Oda Kodu Oluştur";
+                showSimpleAlert("Bağlantı hatası oluştu: " + err.type + ". Tekrar deneyebilirsiniz.");
+            });
+        }
+
+        function copyJoinLink() {
+            const baseUrl = window.location.href.split("#")[0];
+            const shareUrl = `${baseUrl}#join=${currentRoomCode}`;
+            const tempInput = document.createElement("input");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            const btn = document.getElementById("btn-copy-link");
+            btn.innerHTML = "<span>✅</span> <span>Link Kopyalandı! Diğer Telefona Gönder</span>";
+            setTimeout(() => {
+                btn.innerHTML = "<span>🔗</span> <span>Bağlantı Linkini Kopyala (WhatsApp'tan Gönder)</span>";
+            }, 3000);
+        }
+
+        function joinOnlineRoom() {
+            ensureAudio();
+            const code = document.getElementById("join-code-input").value.trim();
+            if (!/^\d{4}$/.test(code)) {
+                showSimpleAlert("Lütfen 1. telefonda görünen 4 haneli oda kodunu girin.");
+                return;
+            }
+            if (typeof Peer === "undefined") {
+                showSimpleAlert("Çevrimiçi bağlantı için internet gereklidir.");
+                return;
+            }
+
+            if (peerInstance) {
+                try { peerInstance.destroy(); } catch (e) {}
+            }
+
+            const statusEl = document.getElementById("join-status-text");
+            statusEl.classList.remove("hidden");
+            statusEl.textContent = "⏳ Odaya bağlanılıyor...";
+            document.getElementById("btn-join-room").disabled = true;
+
+            peerInstance = new Peer();
+            peerInstance.on("open", () => {
+                dataConn = peerInstance.connect(`orman-macera-${code}`, { reliable: true });
+                setupPeerEvents(false);
+            });
+
+            peerInstance.on("error", (err) => {
+                statusEl.textContent = "❌ Oda bulunamadı veya bağlantı kurulamadı. Kodu kontrol edin.";
+                document.getElementById("btn-join-room").disabled = false;
+            });
+        }
+
+        function setupPeerEvents(isHost) {
+            dataConn.on("open", () => {
+                if (isHost) {
+                    const guestChar = hostCharChoice === "ayaz" ? "ali" : "ayaz";
+                    dataConn.send({
+                        type: "INIT_RACE",
+                        hostChar: hostCharChoice,
+                        guestChar: guestChar
+                    });
+                    beginOnlineRace(hostCharChoice);
+                }
+            });
+
+            dataConn.on("data", (msg) => {
+                if (!msg || !msg.type) return;
+
+                if (msg.type === "INIT_RACE" && !isHost) {
+                    beginOnlineRace(msg.guestChar);
+                } else if (msg.type === "SYNC_STATE") {
+                    const p = state.players[msg.playerKey];
+                    if (p) {
+                        p.obstacle = msg.obstacle;
+                        p.gems = msg.gems;
+                        p.finished = msg.finished;
+                        p.statusNote = msg.statusNote;
+                        if (msg.jumped) p.jumpAnim = 1.0;
+                        updateRaceHUD();
+                        checkOverallRaceFinish();
+                    }
+                } else if (msg.type === "RESTART_ONLINE") {
+                    beginOnlineRace(state.myChar);
+                }
+            });
+
+            dataConn.on("close", () => {
+                if (!document.getElementById("screen-game").classList.contains("hidden")) {
+                    document.getElementById("hud-sub-status").textContent = "⚠️ Diğer telefonun bağlantısı kesildi.";
+                }
+            });
+        }
+
+        function sendOnlineSync(jumped = false) {
+            if (state.mode !== "online" || !dataConn || !dataConn.open) return;
+            const me = state.players[state.myChar];
+            dataConn.send({
+                type: "SYNC_STATE",
+                playerKey: state.myChar,
+                obstacle: me.obstacle,
+                gems: me.gems,
+                finished: me.finished,
+                statusNote: me.statusNote,
+                jumped
+            });
+        }
+
+        function showSimpleAlert(text) {
+            document.getElementById("event-emoji").textContent = "ℹ️";
+            document.getElementById("event-title").textContent = "Bilgilendirme";
+            document.getElementById("event-title").className = "text-2xl font-extrabold text-indigo-950 mb-2";
+            document.getElementById("event-desc").textContent = text;
+            const btn = document.getElementById("event-btn");
+            btn.textContent = "Tamam";
+            btn.className = "w-full py-3 rounded-2xl font-extrabold text-white bg-indigo-600 shadow text-base";
+            state.pendingAction = null;
+            document.getElementById("event-modal").classList.remove("hidden");
+        }
+
+        // ============================================================================
+        // 6. OYUN MOTORU: 6 ORMAN BÖLGESİ, 20 SN SAYAÇ, BAŞA DÖNÜŞ & ARA SÜRPRİZLER
+        // ============================================================================
+        const forestZones = [
+            { name: "Güneşli Orman Girişi", icon: "☀️", start: 0, end: 5, sky1: "#38bdf8", sky2: "#bae6fd", tree: "#15803d", ground: "#4ade80", obsEmoji: "🪵" },
+            { name: "Zıplama Mantarları Vadisi", icon: "🍄", start: 6, end: 11, sky1: "#a855f7", sky2: "#f3e8ff", tree: "#6d28d9", ground: "#86efac", obsEmoji: "🍄" },
+            { name: "Nehir Taşları & Asma Köprü", icon: "🌉", start: 12, end: 17, sky1: "#0284c7", sky2: "#e0f2fe", tree: "#0f766e", ground: "#fde047", obsEmoji: "🪨" },
+            { name: "Yankılı Karanlık Mağara", icon: "🦇", start: 18, end: 23, sky1: "#1e1b4b", sky2: "#312e81", tree: "#4338ca", ground: "#94a3b8", obsEmoji: "🗿" },
+            { name: "Sisli Şelale Kayalıkları", icon: "🌊", start: 24, end: 29, sky1: "#0d9488", sky2: "#ccfbf1", tree: "#047857", ground: "#6ee7b7", obsEmoji: "🌊" },
+            { name: "Altın Çıkış Tapınağı", icon: "🏛️", start: 30, end: 32, sky1: "#d97706", sky2: "#fef3c7", tree: "#b45309", ground: "#facc15", obsEmoji: "⛩️" }
+        ];
+
+        const surpriseRewards = [
+            { icon: "⏳", title: "Zaman Kristali Sürprizi!", desc: "Harika gidiyorsun! Bir sonraki soruda +5 Saniye ekstra süre kazandın!", type: "extraTime" },
+            { icon: "💎", title: "Elmas Yağmuru Sandığı!", desc: "Orman perileri sandığından +50 Bonus Elmas çıktı!", type: "bonusGems" },
+            { icon: "🦅", title: "Süper Hız Kanatları!", desc: "Altın kanatlar açıldı ve +40 Hız Elması kazandın!", type: "bonusGems" },
+            { icon: "🌈", title: "Gökkuşağı Yıldızı!", desc: "Müthiş seri! Bir sonraki soruda +5 Saniye ve +30 Elmas kazandın!", type: "extraTime" }
+        ];
+
+        let state = {
+            mode: "solo",       // 'online' | 'local2p' | 'solo'
+            myChar: "ayaz",     // online ve solo modda oyuncunun kendi karakteri
+            activeTurn: "ayaz", // şu an soru çözen karakter
+            players: {
+                ayaz: { obstacle: 0, gems: 0, finished: false, jumpAnim: 0, statusNote: "Hazır" },
+                ali:  { obstacle: 0, gems: 0, finished: false, jumpAnim: 0, statusNote: "Hazır" }
+            },
+            timerInterval: null,
+            timeLeft: 20,
+            maxTime: 20,
+            extraTimeNext: false,
+            isLocked: false,
+            pendingAction: null,
+            forestRafId: null
+        };
+
+        function getZoneForObstacle(obsIdx) {
+            return forestZones.find(z => obsIdx >= z.start && obsIdx <= z.end) || forestZones[0];
+        }
+
+        function initPlayersState(soloOnlyChar = null) {
+            state.players = {
+                ayaz: { obstacle: 0, gems: 0, finished: soloOnlyChar === "ali", jumpAnim: 0, statusNote: "Hazır" },
+                ali:  { obstacle: 0, gems: 0, finished: soloOnlyChar === "ayaz", jumpAnim: 0, statusNote: "Hazır" }
+            };
+            state.extraTimeNext = false;
+            state.isLocked = false;
+            state.pendingAction = null;
+        }
+
+        function beginOnlineRace(myChar) {
+            state.mode = "online";
+            state.myChar = myChar;
+            state.activeTurn = myChar;
+            initPlayersState(null);
+            enterGameScreen();
+            loadCurrentObstacleQuestion();
+        }
+
+        function startLocal2PGame() {
+            ensureAudio();
+            state.mode = "local2p";
+            state.myChar = "ayaz";
+            state.activeTurn = "ayaz";
+            initPlayersState(null);
+            enterGameScreen();
+            loadCurrentObstacleQuestion();
+        }
+
+        function startSoloGame(charKey) {
+            ensureAudio();
+            state.mode = "solo";
+            state.myChar = charKey;
+            state.activeTurn = charKey;
+            initPlayersState(charKey);
+            enterGameScreen();
+            loadCurrentObstacleQuestion();
+        }
+
+        function enterGameScreen() {
+            document.getElementById("screen-lobby").classList.add("hidden");
+            document.getElementById("screen-finale").classList.add("hidden");
+            document.getElementById("screen-game").classList.remove("hidden");
+            document.getElementById("top-home-btn").classList.remove("hidden");
+            document.getElementById("waiting-opponent-banner").classList.add("hidden");
+            document.getElementById("obstacle-question-card").classList.remove("hidden");
+
+            // Tek kişilik modda sadece aktif oyuncunun kartını vurgula
+            document.getElementById("pill-ayaz").classList.toggle("hidden", state.mode === "solo" && state.myChar !== "ayaz");
+            document.getElementById("pill-ali").classList.toggle("hidden", state.mode === "solo" && state.myChar !== "ali");
+
+            updateRaceHUD();
+            startForestRenderLoop();
+        }
+
+        function confirmBackToMenu() {
+            clearQuestionTimer();
+            if (state.forestRafId) cancelAnimationFrame(state.forestRafId);
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-finale").classList.add("hidden");
+            document.getElementById("event-modal").classList.add("hidden");
+            document.getElementById("top-home-btn").classList.add("hidden");
+            document.getElementById("screen-lobby").classList.remove("hidden");
+        }
+
+        function restartCurrentMode() {
+            if (state.mode === "online") {
+                if (dataConn && dataConn.open) {
+                    dataConn.send({ type: "RESTART_ONLINE" });
+                }
+                beginOnlineRace(state.myChar);
+            } else if (state.mode === "local2p") {
+                startLocal2PGame();
+            } else {
+                startSoloGame(state.myChar);
+            }
+        }
+
+        function updateRaceHUD() {
+            const pAyaz = state.players.ayaz;
+            const pAli = state.players.ali;
+
+            const ayazScore = pAyaz.finished ? 100 : Math.round((pAyaz.obstacle / 33) * 100);
+            const aliScore = pAli.finished ? 100 : Math.round((pAli.obstacle / 33) * 100);
+
+            document.getElementById("stat-ayaz").textContent = pAyaz.finished
+                ? `🏁 Çıkışta! • 100 Puan`
+                : `Engel: ${pAyaz.obstacle + 1}/33 • ${ayazScore} Puan`;
+
+            document.getElementById("stat-ali").textContent = pAli.finished
+                ? `🏁 Çıkışta! • 100 Puan`
+                : `Engel: ${pAli.obstacle + 1}/33 • ${aliScore} Puan`;
+
+            const activePlayer = state.players[state.activeTurn];
+            const zone = getZoneForObstacle(Math.min(32, activePlayer.obstacle));
+            const isAyazTurn = state.activeTurn === "ayaz";
+
+            document.getElementById("hud-turn-avatar").textContent = isAyazTurn ? "🦁" : "🐼";
+            document.getElementById("hud-turn-avatar").className = `w-11 h-11 rounded-2xl ${isAyazTurn ? 'bg-amber-400' : 'bg-teal-500'} flex items-center justify-center text-2xl shadow border-2 border-white`;
+
+            const turnTitle = state.mode === "online"
+                ? `Senin Kahramanın: ${isAyazTurn ? 'Ayaz Burak' : 'Ali Efe'}`
+                : `Sıra: ${isAyazTurn ? 'Ayaz Burak' : 'Ali Efe'}`;
+            document.getElementById("hud-turn-title").textContent = turnTitle;
+            document.getElementById("hud-zone-badge").textContent = `${zone.icon} ${zone.name}`;
+            document.getElementById("hud-sub-status").textContent = `Engel ${Math.min(33, activePlayer.obstacle + 1)} / 33 • 20 saniye içinde doğru şıkkı seç!`;
+        }
+
+        function loadCurrentObstacleQuestion() {
+            clearQuestionTimer();
+            state.isLocked = false;
+
+            const playerObj = state.players[state.activeTurn];
+            if (playerObj.finished) {
+                checkOverallRaceFinish();
+                return;
+            }
+
+            updateRaceHUD();
+
+            const obsIdx = playerObj.obstacle;
+            const q = questionBanks[state.activeTurn][obsIdx];
+            const colorMap = {
+                sky: "bg-sky-500",
+                indigo: "bg-indigo-600",
+                emerald: "bg-emerald-600",
+                amber: "bg-amber-500",
+                rose: "bg-rose-500"
+            };
+
+            const card = document.getElementById("obstacle-question-card");
+            card.classList.remove("animate-pop", "animate-shake");
+            void card.offsetWidth;
+            card.classList.add("animate-pop");
+
+            const subBadge = document.getElementById("q-subject-badge");
+            subBadge.textContent = q.subject.toUpperCase();
+            subBadge.className = `px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold text-white shadow-sm ${colorMap[q.color]}`;
+
+            const whoTag = state.activeTurn === "ayaz" ? "🦁 Ayaz Burak" : "🐼 Ali Efe";
+            document.getElementById("q-obstacle-badge").textContent = `${whoTag} • 🚧 Engel ${obsIdx + 1} / 33`;
+
+            const ctxArea = document.getElementById("q-context-area");
+            if (q.context) {
+                ctxArea.innerHTML = q.context;
+                ctxArea.classList.remove("hidden");
+            } else {
+                ctxArea.innerHTML = "";
+                ctxArea.classList.add("hidden");
+            }
+
+            document.getElementById("q-text").textContent = `${obsIdx + 1}. ${q.text}`;
+
+            const letters = ["A", "B", "C", "D"];
+            document.getElementById("q-options").innerHTML = q.options.map((opt, idx) => `
+                <button id="q-opt-${idx}" onclick="submitObstacleAnswer(${idx})"
+                    class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-800 flex items-center justify-between gap-3 font-bold text-base sm:text-lg">
+                    <div class="flex items-center gap-3">
+                        <span id="q-badge-${idx}" class="w-9 h-9 rounded-xl border-2 bg-white text-slate-700 border-slate-300 flex-shrink-0 flex items-center justify-center font-extrabold text-base">
+                            ${letters[idx]})
+                        </span>
+                        <div>${opt}</div>
+                    </div>
+                    <span id="q-icon-${idx}" class="text-xl flex-shrink-0"></span>
+                </button>
+            `).join("");
+
+            // 20 Saniye (+5 sn sürpriz kristali varsa 25 sn) Geri Sayımı Başlat
+            state.maxTime = state.extraTimeNext ? 25 : 20;
+            state.timeLeft = state.maxTime;
+            state.extraTimeNext = false;
+
+            const pBar = document.getElementById("powerup-bar");
+            if (state.maxTime === 25) {
+                pBar.classList.remove("hidden");
+                document.getElementById("powerup-icon").textContent = "⏳";
+                document.getElementById("powerup-text").textContent = "Zaman Kristali Aktif! Bu engel için 25 saniyen var!";
+            } else {
+                pBar.classList.add("hidden");
+            }
+
+            updateTimerVisuals();
+            state.timerInterval = setInterval(() => {
+                if (state.isLocked) return;
+                state.timeLeft--;
+                updateTimerVisuals();
+
+                if (state.timeLeft <= 5 && state.timeLeft > 0) {
+                    sfxTickWarning();
+                }
+                if (state.timeLeft <= 0) {
+                    clearQuestionTimer();
+                    handleObstacleFailure("timeout");
+                }
+            }, 1000);
+        }
+
+        function clearQuestionTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function updateTimerVisuals() {
+            const box = document.getElementById("timer-box");
+            const secEl = document.getElementById("timer-seconds");
+            const bar = document.getElementById("timer-bar");
+
+            secEl.textContent = `${Math.max(0, state.timeLeft)} sn`;
+            const pct = Math.max(0, Math.min(100, (state.timeLeft / state.maxTime) * 100));
+            bar.style.width = `${pct}%`;
+
+            if (state.timeLeft <= 5) {
+                box.className = "flex items-center gap-2 bg-rose-100 border-2 border-rose-500 px-3.5 py-1.5 rounded-2xl animate-pulse";
+                secEl.className = "font-display font-extrabold text-lg sm:text-xl text-rose-700";
+            } else if (state.timeLeft <= 10) {
+                box.className = "flex items-center gap-2 bg-amber-100 border-2 border-amber-500 px-3.5 py-1.5 rounded-2xl";
+                secEl.className = "font-display font-extrabold text-lg sm:text-xl text-amber-900";
+            } else {
+                box.className = "flex items-center gap-2 bg-emerald-100 border-2 border-emerald-400 px-3.5 py-1.5 rounded-2xl";
+                secEl.className = "font-display font-extrabold text-lg sm:text-xl text-emerald-950";
+            }
+        }
+
+        function submitObstacleAnswer(chosenIdx) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            clearQuestionTimer();
+
+            const pObj = state.players[state.activeTurn];
+            const q = questionBanks[state.activeTurn][pObj.obstacle];
+            const isCorrect = chosenIdx === q.correct;
+
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`q-opt-${i}`);
+                const badge = document.getElementById(`q-badge-${i}`);
+                const icon = document.getElementById(`q-icon-${i}`);
+                btn.disabled = true;
+
+                if (i === q.correct) {
+                    btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 bg-emerald-100 border-emerald-500 text-emerald-950 ring-2 ring-emerald-300 flex items-center justify-between gap-3 font-bold text-base sm:text-lg";
+                    badge.className = "w-9 h-9 rounded-xl border-2 bg-emerald-500 text-white border-emerald-600 flex-shrink-0 flex items-center justify-center font-extrabold text-base";
+                    icon.textContent = "✅";
+                } else if (i === chosenIdx) {
+                    btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 bg-rose-100 border-rose-500 text-rose-950 flex items-center justify-between gap-3 font-bold text-base sm:text-lg";
+                    badge.className = "w-9 h-9 rounded-xl border-2 bg-rose-500 text-white border-rose-600 flex-shrink-0 flex items-center justify-center font-extrabold text-base";
+                    icon.textContent = "❌";
+                } else {
+                    btn.classList.add("opacity-55");
+                }
+            }
+
+            if (isCorrect) {
+                sfxJumpSuccess();
+                pObj.obstacle++;
+                pObj.gems += 15;
+                pObj.jumpAnim = 1.0;
+                pObj.statusNote = "Zıpladı!";
+
+                if (pObj.obstacle >= 33) {
+                    pObj.finished = true;
+                    pObj.statusNote = "Çıkışa Ulaştı!";
+                }
+
+                updateRaceHUD();
+                sendOnlineSync(true);
+
+                setTimeout(() => {
+                    // Her 5 engelde bir (5, 10, 15, 20, 25, 30) ara sürpriz sandığı aç!
+                    if (!pObj.finished && pObj.obstacle > 0 && pObj.obstacle % 5 === 0) {
+                        triggerMidCourseSurprise(pObj);
+                    } else {
+                        advanceAfterTurn();
+                    }
+                }, 800);
+            } else {
+                handleObstacleFailure("wrong");
+            }
+        }
+
+        function handleObstacleFailure(reason) {
+            state.isLocked = true;
+            sfxResetFail();
+
+            const card = document.getElementById("obstacle-question-card");
+            card.classList.add("animate-shake");
+
+            const pObj = state.players[state.activeTurn];
+            const prevObs = pObj.obstacle + 1;
+            pObj.obstacle = 0; // EN BAŞA (1. ENGELE) DÖNÜŞ!
+            pObj.statusNote = "Başa Döndü!";
+
+            updateRaceHUD();
+            sendOnlineSync(false);
+
+            const whoName = state.activeTurn === "ayaz" ? "Ayaz Burak" : "Ali Efe";
+            const reasonText = reason === "timeout"
+                ? `20 saniyelik süre doldu! ${whoName}, ${prevObs}. engelde takıldı ve parkurun en başına (1. engele) geri döndü.`
+                : `Yanlış cevap! ${whoName}, ${prevObs}. engelde takıldı ve parkurun en başına (1. engele) geri döndü.`;
+
+            setTimeout(() => {
+                document.getElementById("event-emoji").textContent = reason === "timeout" ? "⏰💥" : "🚧💥";
+                document.getElementById("event-title").textContent = `${whoName} Başa Döndü!`;
+                document.getElementById("event-title").className = "text-2xl font-extrabold text-rose-700 mb-2";
+                document.getElementById("event-desc").textContent = reasonText;
+                const btn = document.getElementById("event-btn");
+                btn.textContent = "🔄 1. Engelden Tekrar Başla";
+                btn.className = "w-full py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-rose-500 to-orange-600 shadow-lg text-base";
+
+                state.pendingAction = () => advanceAfterTurn();
+                document.getElementById("event-modal").classList.remove("hidden");
+            }, 650);
+        }
+
+        function triggerMidCourseSurprise(pObj) {
+            sfxSurpriseChest();
+            launchConfetti(false);
+
+            const reward = surpriseRewards[Math.floor(Math.random() * surpriseRewards.length)];
+            if (reward.type === "extraTime") {
+                state.extraTimeNext = true;
+            } else {
+                pObj.gems += 40;
+            }
+            updateRaceHUD();
+            sendOnlineSync(false);
+
+            const whoName = state.activeTurn === "ayaz" ? "Ayaz Burak" : "Ali Efe";
+            document.getElementById("event-emoji").textContent = `🎁 ${reward.icon}`;
+            document.getElementById("event-title").textContent = `${whoName}: ${reward.title}`;
+            document.getElementById("event-title").className = "text-2xl font-extrabold text-amber-800 mb-2";
+            document.getElementById("event-desc").textContent = reward.desc;
+            const btn = document.getElementById("event-btn");
+            btn.textContent = "✨ Sürprizi Al ve Yola Devam Et!";
+            btn.className = "w-full py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-amber-500 to-emerald-600 shadow-lg text-base";
+
+            state.pendingAction = () => advanceAfterTurn();
+            document.getElementById("event-modal").classList.remove("hidden");
+        }
+
+        function closeEventModal() {
+            document.getElementById("event-modal").classList.add("hidden");
+            if (typeof state.pendingAction === "function") {
+                const fn = state.pendingAction;
+                state.pendingAction = null;
+                fn();
+            }
+        }
+
+        function advanceAfterTurn() {
+            if (state.mode === "local2p") {
+                if (state.players.ayaz.finished && state.players.ali.finished) {
+                    openFinaleScreen();
+                    return;
+                }
+                // Sırayı diğer oyuncuya geçir (eğer bitirmediyse)
+                const nextChar = state.activeTurn === "ayaz" ? "ali" : "ayaz";
+                if (!state.players[nextChar].finished) {
+                    state.activeTurn = nextChar;
+                }
+                loadCurrentObstacleQuestion();
+            } else if (state.mode === "online") {
+                const me = state.players[state.myChar];
+                if (me.finished) {
+                    document.getElementById("obstacle-question-card").classList.add("hidden");
+                    document.getElementById("waiting-opponent-banner").classList.remove("hidden");
+                    checkOverallRaceFinish();
+                } else {
+                    loadCurrentObstacleQuestion();
+                }
+            } else {
+                // Solo mod
+                if (state.players[state.myChar].finished) {
+                    openFinaleScreen();
+                } else {
+                    loadCurrentObstacleQuestion();
+                }
+            }
+        }
+
+        function checkOverallRaceFinish() {
+            if (state.mode === "online") {
+                if (state.players.ayaz.finished || state.players.ali.finished) {
+                    // İlk ulaşan orman çıkışını kazandığında 1.2 sn sonra iki ekranda da final töreni açılır
+                    setTimeout(() => {
+                        if (document.getElementById("screen-finale").classList.contains("hidden")) {
+                            openFinaleScreen();
+                        }
+                    }, 1200);
+                }
+            }
+        }
+
+        // ============================================================================
+        // 7. CANLI PARALLAX ORMAN PARKURU KANVAS ÇİZİMİ
+        // ============================================================================
+        function startForestRenderLoop() {
+            if (state.forestRafId) cancelAnimationFrame(state.forestRafId);
+            const canvas = document.getElementById("forest-canvas");
+            const ctx = canvas.getContext("2d");
+
+            let t = 0;
+            function draw() {
+                state.forestRafId = requestAnimationFrame(draw);
+                t += 0.045;
+
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = canvas.clientWidth || 820;
+                const h = 230;
+                if (canvas.width !== w * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const activeObs = state.players[state.activeTurn].obstacle;
+                const zone = getZoneForObstacle(Math.min(32, activeObs));
+
+                // Gökyüzü Gradyanı
+                const sky = ctx.createLinearGradient(0, 0, 0, h);
+                sky.addColorStop(0, zone.sky1);
+                sky.addColorStop(1, zone.sky2);
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, w, h);
+
+                // Güneş / Ay ve Bulutlar
+                ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+                for (let c = 0; c < 3; c++) {
+                    const cx = ((t * 12 + c * 280) % (w + 140)) - 70;
+                    ctx.beginPath();
+                    ctx.arc(cx, 32 + c * 10, 22, 0, Math.PI * 2);
+                    ctx.arc(cx + 22, 30 + c * 10, 26, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Arka Plan Orman Ağaçları
+                ctx.fillStyle = zone.tree;
+                for (let tx = 20; tx < w; tx += 95) {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, h - 105);
+                    ctx.lineTo(tx - 26, h - 45);
+                    ctx.lineTo(tx + 26, h - 45);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // İki Kulvarlı Orman Patikası
+                const trackStart = 55;
+                const trackEnd = w - 65;
+                const trackSpan = trackEnd - trackStart;
+
+                // Üst Kulvar Zemini (Ayaz Burak)
+                ctx.fillStyle = "rgba(254, 243, 199, 0.88)";
+                ctx.beginPath();
+                ctx.roundRect(16, 68, w - 32, 66, 18);
+                ctx.fill();
+
+                // Alt Kulvar Zemini (Ali Efe)
+                ctx.fillStyle = "rgba(204, 251, 241, 0.88)";
+                ctx.beginPath();
+                ctx.roundRect(16, 146, w - 32, 66, 18);
+                ctx.fill();
+
+                // 33 Engel Noktası & Ara Sürpriz Sandıkları (5, 10, 15, 20, 25, 30)
+                for (let i = 0; i < 33; i++) {
+                    const ratio = i / 32;
+                    const ox = trackStart + ratio * trackSpan;
+
+                    // Üst kulvar işareti
+                    ctx.fillStyle = i < state.players.ayaz.obstacle ? "#10b981" : "rgba(180, 83, 9, 0.35)";
+                    ctx.beginPath();
+                    ctx.arc(ox, 118, i % 5 === 4 ? 5 : 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Alt kulvar işareti
+                    ctx.fillStyle = i < state.players.ali.obstacle ? "#10b981" : "rgba(13, 148, 136, 0.35)";
+                    ctx.beginPath();
+                    ctx.arc(ox, 196, i % 5 === 4 ? 5 : 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Ara Sürpriz Sandığı İkonu (5, 10, 15, 20, 25, 30. engeller)
+                    if ((i + 1) % 5 === 0 && i < 32) {
+                        ctx.font = "13px sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText("🎁", ox, 84);
+                    }
+                }
+
+                // Sağ Tarafta Orman Çıkışı Büyük Zafer Kapısı
+                ctx.font = "34px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("🏛️", w - 36, 114);
+                ctx.fillText("🏆", w - 36, 192);
+
+                // Ayaz Burak Koşucu Çizimi (Üst Kulvar)
+                if (!(state.mode === "solo" && state.myChar === "ali")) {
+                    const pA = state.players.ayaz;
+                    if (pA.jumpAnim > 0) pA.jumpAnim = Math.max(0, pA.jumpAnim - 0.06);
+                    const ax = trackStart + (Math.min(33, pA.obstacle) / 33) * trackSpan;
+                    const ajump = Math.sin(pA.jumpAnim * Math.PI) * 24 + Math.abs(Math.sin(t * 3)) * 3;
+
+                    // Önündeki aktif engel
+                    if (!pA.finished) {
+                        ctx.font = "22px sans-serif";
+                        ctx.fillText(zone.obsEmoji, Math.min(trackEnd - 8, ax + 22), 116);
+                    }
+                    ctx.font = "32px sans-serif";
+                    ctx.fillText("🦁", ax, 112 - ajump);
+                }
+
+                // Ali Efe Koşucu Çizimi (Alt Kulvar)
+                if (!(state.mode === "solo" && state.myChar === "ayaz")) {
+                    const pB = state.players.ali;
+                    if (pB.jumpAnim > 0) pB.jumpAnim = Math.max(0, pB.jumpAnim - 0.06);
+                    const bx = trackStart + (Math.min(33, pB.obstacle) / 33) * trackSpan;
+                    const bjump = Math.sin(pB.jumpAnim * Math.PI) * 24 + Math.abs(Math.sin(t * 3 + 1)) * 3;
+
+                    if (!pB.finished) {
+                        ctx.font = "22px sans-serif";
+                        ctx.fillText(zone.obsEmoji, Math.min(trackEnd - 8, bx + 22), 194);
+                    }
+                    ctx.font = "32px sans-serif";
+                    ctx.fillText("🐼", bx, 190 - bjump);
+                }
+            }
+            draw();
+        }
+
+        // ============================================================================
+        // 8. ORMAN ÇIKIŞI — 3D HEDİYE SANDIĞI FİNALİ VE KONFETİ MOTORU
+        // ============================================================================
+        let giftOpened = false;
+
+        function openFinaleScreen() {
+            clearQuestionTimer();
+            if (state.forestRafId) cancelAnimationFrame(state.forestRafId);
+
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-finale").classList.remove("hidden");
+
+            const pA = state.players.ayaz;
+            const pB = state.players.ali;
+
+            const scoreA = pA.finished ? 100 : Math.round((pA.obstacle / 33) * 100);
+            const scoreB = pB.finished ? 100 : Math.round((pB.obstacle / 33) * 100);
+
+            let winnerTitle = "ŞAMPİYON AYAZ BURAK!";
+            let winnerScore = scoreA;
+            if (state.mode === "solo") {
+                winnerTitle = state.myChar === "ayaz" ? "ŞAMPİYON AYAZ BURAK!" : "ŞAMPİYON ALİ EFE!";
+                winnerScore = state.myChar === "ayaz" ? scoreA : scoreB;
+            } else {
+                if (pB.finished && !pA.finished) {
+                    winnerTitle = "ŞAMPİYON ALİ EFE!";
+                    winnerScore = scoreB;
+                } else if (pA.finished && pB.finished) {
+                    winnerTitle = "İKİ DEV ŞAMPİYON: AYAZ & ALİ!";
+                    winnerScore = 100;
+                }
+            }
+
+            document.getElementById("finale-headline").textContent = `🎉 ${winnerTitle} 🎉`;
+            document.getElementById("finale-score-pill").textContent = `Şampiyonluk Notu: ${winnerScore} / 100`;
+            document.getElementById("banner-winner-name").textContent = winnerTitle;
+            document.getElementById("banner-scores-line").textContent = state.mode === "solo"
+                ? `Notun: ${winnerScore} / 100 • Orman Çıkışı Tamamlandı!`
+                : `Ayaz Burak: ${scoreA} Puan • Ali Efe: ${scoreB} Puan`;
+
+            document.getElementById("final-detail-ayaz").textContent = `Engel: ${pA.obstacle}/33 • Elmas: ${pA.gems}`;
+            document.getElementById("final-score-ayaz").textContent = `${scoreA} Puan`;
+            document.getElementById("final-detail-ali").textContent = `Engel: ${pB.obstacle}/33 • Elmas: ${pB.gems}`;
+            document.getElementById("final-score-ali").textContent = `${scoreB} Puan`;
+
+            // Sandığı sıfırla ve 1.2 sn sonra otomatik aç
+            giftOpened = false;
+            const stage = document.getElementById("gift-stage-3d");
+            const mascots = document.getElementById("mascot-container-3d");
+            stage.classList.remove("gift-opened");
+            mascots.classList.remove("mascot-dancing", "flip-360");
+            document.getElementById("btn-gift-action").textContent = "🎁 Hediye Sandığını Aç!";
+
+            sfxVictoryFanfare();
+            launchConfetti(true);
+
+            setTimeout(() => {
+                if (!giftOpened) handleGiftStageClick();
+            }, 1300);
+        }
+
+        function handleGiftStageClick() {
+            const stage = document.getElementById("gift-stage-3d");
+            const mascots = document.getElementById("mascot-container-3d");
+            const btn = document.getElementById("btn-gift-action");
+
+            if (!giftOpened) {
+                giftOpened = true;
+                stage.classList.add("gift-opened");
+                mascots.classList.add("mascot-dancing");
+                btn.textContent = "🤸‍♂️ Şampiyonlara 360° Takla Attır!";
+                sfxSurpriseChest();
+                launchConfetti(true);
+            } else {
+                mascots.classList.remove("flip-360");
+                void mascots.offsetWidth;
+                mascots.classList.add("flip-360");
+                playNote(783.99, 0.14, "triangle", 0.2, 0);
+                playNote(1046.5, 0.22, "triangle", 0.22, 0.09);
+                launchConfetti(true);
+            }
+        }
+
+        function launchConfetti(bigBurst = false) {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#facc15", "#f59e0b", "#e11d48", "#10b981", "#3b82f6", "#a855f7"];
+            const count = bigBurst ? 140 : 80;
+            const pieces = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 220,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                vx: -3 + Math.random() * 6,
+                vy: 2.5 + Math.random() * 5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: -0.12 + Math.random() * 0.24,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            let frame = 0;
+            function step() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (frame < 190) {
+                    requestAnimationFrame(step);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            step();
+        }
+    </script>
+
+</body></html>
